@@ -67,6 +67,7 @@ htmlcov/
 
 # pyenv
 .python-version
+!.python-version
 
 # Celery
 celerybeat-schedule
