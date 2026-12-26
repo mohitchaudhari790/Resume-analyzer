@@ -1,0 +1,75 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}Live AI Voice Teacher | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}">{% endblock %}
+
+{% block content %}
+<main class="technical-page tech-voice-page">
+    <nav class="tech-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'technical_dashboard' %}">Technical Prep</a><i class="fas fa-chevron-right"></i><span>Voice teacher</span></nav>
+    <header class="tech-section-heading tech-teacher-heading">
+        <div><p class="tech-eyebrow">SPEAK · LEARN · FOLLOW UP</p><h1>Live AI voice teacher</h1><p>Ask programming questions aloud or type. Responses use your configured AI and speech providers, with course context retained between turns.</p></div>
+        <a class="tech-button tech-button-glass" href="{% url 'technical_teacher' %}"><i class="fas fa-keyboard"></i> Text chat fallback</a>
+    </header>
+    {% if not teacher_configured or not speech_configured %}
+    <section class="tech-setup-note">
+        <span class="tech-setup-icon"><i class="fas fa-plug-circle-exclamation"></i></span>
+        <div><h2>Voice provider configuration required</h2>
+            <p>Voice teaching does not simulate answers. Configure <code>CAREER_AI_TEACHER_API_KEY</code> and <code>CAREER_AI_TEACHER_MODEL</code> for real tutor responses. Configure <code>CAREER_AI_SPEECH_API_KEY</code> or reuse the teacher key for an OpenAI-compatible speech provider. Optional: <code>CAREER_AI_SPEECH_BASE_URL</code>, <code>CAREER_AI_STT_MODEL</code>, <code>CAREER_AI_TTS_MODEL</code>, and <code>CAREER_AI_TTS_VOICE</code>. The configured transcription endpoint processes each recording after you stop it; it does not provide streaming partial transcripts.</p>
+        </div>
+    </section>
+    {% endif %}
+    <section class="tech-voice-layout">
+        <article class="tech-panel tech-voice-panel" id="technical-voice-app"
+            data-transcribe-url="{% url 'technical_voice_transcribe' %}"
+            data-ask-url="{% url 'technical_voice' %}"
+            data-speak-url="{% url 'technical_voice_speak' %}"
+            data-conversation-id="{% if voice_conversation %}{{ voice_conversation.pk }}{% endif %}"
+            data-teacher-configured="{{ teacher_configured|yesno:'true,false' }}"
+            data-speech-configured="{{ speech_configured|yesno:'true,false' }}">
+            <div class="tech-voice-controls">
+                <div class="tech-voice-status" id="voice-status" role="status" aria-live="polite"><span class="tech-voice-status-dot"></span><span id="voice-status-text">Ready · microphone idle</span></div>
+                <div class="tech-voice-context">
+                    <label for="voice-course">Course</label>
+                    <select id="voice-course">{% for slug, title, summary in courses %}<option value="{{ slug }}" {% if voice_conversation and voice_conversation.course_slug == slug %}selected{% endif %}>{{ title }}</option>{% endfor %}{% if voice_conversation and voice_conversation.course_slug == 'career-assistant' %}<option value="career-assistant" selected>CAREER AI Assistant</option>{% endif %}</select>
+                    <label for="voice-language">Language</label>
+                    <select id="voice-language">{% for value, label in voice_languages %}<option value="{{ value }}" {% if voice_conversation and voice_conversation.language == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+                    <label for="voice-topic">Topic</label><input id="voice-topic" maxlength="120" placeholder="e.g. recursion" value="{% if voice_conversation %}{{ voice_conversation.topic }}{% endif %}">
+                </div>
+            </div>
+            <div class="tech-voice-messages" id="voice-messages" aria-live="polite">
+                <div class="tech-chat-welcome" id="voice-empty-state"><span class="tech-chat-avatar"><i class="fas fa-microphone-lines"></i></span><p class="tech-eyebrow">VOICE CONVERSATION</p><h2>What would you like to understand?</h2><p>Select a course and language, then record a question or type below. The recording is sent to your configured speech provider for transcription and is not saved by CAREER AI.</p></div>
+            </div>
+            <div class="tech-voice-transcript" id="voice-transcript-region" hidden>
+                <label for="voice-transcript">Recognized speech — review or edit before sending</label>
+                <textarea id="voice-transcript" rows="3" maxlength="4000"></textarea>
+                <button class="tech-button tech-button-primary" id="voice-send-transcript" type="button">Ask teacher <i class="fas fa-arrow-right"></i></button>
+            </div>
+            <div class="tech-voice-consent">
+                <label><input id="voice-audio-consent" type="checkbox"> I consent to sending this recording to the configured speech-to-text provider for transcription. The recording is not stored by CAREER AI.</label>
+            </div>
+            <div class="tech-voice-actions">
+                <button class="tech-button tech-button-primary" id="voice-start" type="button"><i class="fas fa-microphone"></i> Start listening</button>
+                <button class="tech-button tech-button-glass" id="voice-stop-recording" type="button" disabled><i class="fas fa-stop"></i> Stop &amp; transcribe</button>
+                <button class="tech-button tech-button-glass" id="voice-pause" type="button" disabled><i class="fas fa-pause"></i> Pause speech</button>
+                <button class="tech-button tech-button-glass" id="voice-resume" type="button" disabled><i class="fas fa-play"></i> Resume speech</button>
+                <button class="tech-button tech-button-glass" id="voice-interrupt" type="button" disabled><i class="fas fa-volume-xmark"></i> Stop speech</button>
+            </div>
+            <form class="tech-voice-text-form" id="voice-text-form">
+                {% csrf_token %}
+                <label for="voice-text">Or ask by text</label>
+                <textarea id="voice-text" rows="3" maxlength="4000" placeholder="Ask a programming question…"></textarea>
+                <button class="tech-button tech-button-glass" type="submit">Send text question <i class="fas fa-paper-plane"></i></button>
+            </form>
+            <p class="tech-voice-error" id="voice-error" role="alert" hidden></p>
+        </article>
+        <aside class="tech-panel tech-aside-panel tech-voice-side">
+            <p class="tech-eyebrow">VOICE STATUS</p><h2>Privacy &amp; controls</h2>
+            <ul class="tech-voice-tips"><li>Microphone access is requested only when you start recording.</li><li>Audio is held in browser memory and sent only after you stop and confirm.</li><li>Pause, resume, or stop generated speech whenever you need.</li><li>If recording is unsupported or denied, use text chat.</li></ul>
+            <a class="tech-text-link" href="{% url 'technical_conversations' %}">Saved teacher conversations <i class="fas fa-arrow-right"></i></a>
+            {% if recent_conversations %}<p class="tech-eyebrow tech-voice-recent-label">RECENT CONVERSATIONS</p><div class="tech-voice-recent-list">{% for conversation in recent_conversations %}<a href="{% url 'technical_voice' %}?conversation={{ conversation.pk }}"><span>{{ conversation.course_slug|title }}{% if conversation.topic %} · {{ conversation.topic }}{% endif %}</span><small>{{ conversation.updated_at|date:"M j" }}</small></a>{% endfor %}</div>{% endif %}
+        </aside>
+    </section>
+</main>
+{{ initial_messages|json_script:"voice-initial-messages" }}
+<script src="{% static 'js/technical_voice.js' %}" defer></script>
+{% endblock %}

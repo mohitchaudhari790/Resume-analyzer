@@ -1,0 +1,31 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}{{ topic.title }} | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}">{% endblock %}
+{% block content %}
+<main class="technical-page part3-page">
+    <nav class="tech-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'technical_core_cs' %}">Core CS</a><i class="fas fa-chevron-right"></i><a href="{% url 'technical_subject' topic.subject.slug %}">{{ topic.subject.title }}</a><i class="fas fa-chevron-right"></i><span>{{ topic.title }}</span></nav>
+    <header class="tech-section-heading part3-heading"><div><p class="tech-eyebrow">{{ topic.get_level_display|upper }} · {{ topic.subject.title }}</p><h1>{{ topic.title }}</h1><p>{{ topic.explanation }}</p></div><a class="tech-button tech-button-primary" href="{% url 'technical_assessment_start' 'topic' topic.slug %}"><i class="fas fa-list-check"></i> Topic assessment</a></header>
+    <section class="part3-learning-grid">
+        <article class="tech-panel"><p class="tech-eyebrow">PRACTICAL EXAMPLE</p><h2>See it in context</h2><p class="part3-prose">{{ topic.practical_example }}</p></article>
+        <article class="tech-panel"><p class="tech-eyebrow">REVISION NOTES</p><h2>Key concepts</h2><p class="part3-prose">{{ topic.revision_notes }}</p></article>
+    </section>
+    <section class="tech-panel part3-interview-panel"><p class="tech-eyebrow">INTERVIEW PREPARATION</p><h2>Questions with concise answers</h2>
+        {% for item in topic.interview_questions %}<details class="part3-interview-item"><summary>{{ item.question }}</summary><p>{{ item.answer }}</p></details>{% empty %}<p class="tech-empty-note">Interview questions have not been added for this topic yet.</p>{% endfor %}
+    </section>
+    <section class="tech-section">
+        <div class="tech-section-heading"><div><p class="tech-eyebrow">TOPIC-WISE MCQS · PRACTICE</p><h2>Check your understanding</h2></div><span class="tech-course-level">{{ questions|length }} questions in the active bank</span></div>
+        {% for question in questions %}
+        <article class="tech-panel part3-mcq-card">
+            <p class="tech-eyebrow">{{ question.get_difficulty_display|upper }} · {{ question.source_label }}</p><h3>{{ forloop.counter }}. {{ question.prompt }}</h3>
+            <form method="post" class="part3-mcq-form">{% csrf_token %}<input type="hidden" name="action" value="practice"><input type="hidden" name="question_id" value="{{ question.pk }}">
+                {% for option in question.options %}<label class="tech-quiz-option"><input type="radio" name="answer" value="{{ forloop.counter0 }}" required><span>{{ option }}</span></label>{% endfor %}
+                <button class="tech-button tech-button-glass" type="submit">Check answer</button>
+            </form>
+            {% if feedback_question_id == question.pk %}<div class="part3-feedback {% if answer_index == question.correct_option %}is-correct{% else %}is-wrong{% endif %}" role="status"><strong>{{ feedback }}</strong><p>Correct answer: {{ question.correct_text }} — {{ question.explanation }}</p></div>{% endif %}
+        </article>
+        {% empty %}<section class="tech-panel tech-empty-state"><h2>No questions available</h2><p>Questions for this topic can be added in Django Admin.</p></section>{% endfor %}
+    </section>
+    <form method="post" class="part3-complete-form">{% csrf_token %}<input type="hidden" name="action" value="complete"><button class="tech-button {% if progress.completed %}tech-button-glass{% else %}tech-button-primary{% endif %}" type="submit">{% if progress.completed %}<i class="fas fa-circle-check"></i> Topic completed{% else %}<i class="fas fa-check"></i> Mark topic complete{% endif %}</button></form>
+</main>
+{% endblock %}

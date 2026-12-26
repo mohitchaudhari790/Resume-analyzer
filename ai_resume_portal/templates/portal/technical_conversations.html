@@ -1,0 +1,24 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}AI Teacher Conversations | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}">{% endblock %}
+
+{% block content %}
+<main class="technical-page">
+    <nav class="tech-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'technical_dashboard' %}">Technical Prep</a><i class="fas fa-chevron-right"></i><span>Teacher conversations</span></nav>
+    <header class="tech-section-heading tech-compiler-heading"><div><p class="tech-eyebrow">PRIVATE TO YOUR ACCOUNT</p><h1>Teacher conversations</h1><p>Saved course context and responses from your configured AI provider.</p></div><a class="tech-button tech-button-primary" href="{% url 'technical_teacher' %}">New question <i class="fas fa-plus"></i></a></header>
+    {% if conversations %}
+    <section class="tech-conversation-list">
+        {% for conversation in conversations %}
+        <a class="tech-panel tech-conversation-row" href="{% url 'technical_teacher_conversation' conversation.id %}">
+            <span class="tech-quick-icon purple"><i class="fas fa-comment-dots"></i></span>
+            <span><strong>{{ conversation.course_title }}{% if conversation.topic %} · {{ conversation.topic }}{% endif %}</strong><small>{{ conversation.get_language_display }} · Updated {{ conversation.updated_at|date:"M j, Y · P" }}</small></span>
+            <i class="fas fa-arrow-right"></i>
+        </a>
+        {% endfor %}
+    </section>
+    {% else %}
+    <section class="tech-panel tech-empty-state"><i class="fas fa-comments"></i><h2>No saved conversations yet</h2><p>Once the AI provider is configured, your real teacher conversations will be stored here.</p><a class="tech-button tech-button-glass" href="{% url 'technical_teacher' %}">Open AI teacher</a></section>
+    {% endif %}
+</main>
+{% endblock %}

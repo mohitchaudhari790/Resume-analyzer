@@ -1,0 +1,477 @@
+:root[data-theme] .analysis-wrapper,
+:root[data-theme] .profile-settings-wrapper {
+    width: min(1320px, 100%);
+    margin: 0 auto;
+    color: var(--color-text-primary);
+}
+
+:root[data-theme] .analysis-wrapper { padding: 8px 0 42px; }
+.analysis-wrapper .analysis-header { margin-bottom: 24px; text-align: left; }
+.analysis-wrapper .analysis-header h1 {
+    justify-content: flex-start;
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: clamp(1.8rem, 3.2vw, 2.45rem);
+    letter-spacing: -0.04em;
+}
+.analysis-wrapper .analysis-header h1 i { color: var(--color-brand-bright); }
+.analysis-wrapper .analysis-header p { margin-top: 8px; color: var(--color-text-secondary); font-size: 0.88rem; }
+.analysis-wrapper .score-section { grid-template-columns: minmax(0, 1.15fr) minmax(250px, 0.85fr); gap: 16px; margin-bottom: 20px; }
+.analysis-wrapper .score-card-main,
+.analysis-wrapper .stat-box,
+.analysis-wrapper .analysis-section,
+.analysis-wrapper .recommendation-card,
+.analysis-wrapper .suggestion-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface-overlay);
+    box-shadow: var(--shadow-panel);
+}
+.analysis-wrapper .score-card-main { display: grid; place-items: center; padding: 26px; }
+.analysis-wrapper .score-content h2 { color: var(--color-text-primary); font-size: 1.12rem; }
+.analysis-wrapper .score-number { color: var(--color-text-primary); }
+.analysis-wrapper .score-max { color: var(--color-text-muted); }
+.analysis-wrapper .score-status p { color: var(--color-text-secondary); font-size: 0.82rem; }
+.analysis-wrapper .quick-stats { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.analysis-wrapper .stat-box { display: grid; grid-template-columns: 38px 1fr; align-content: center; align-items: center; column-gap: 13px; padding: 18px; text-align: left; }
+.analysis-wrapper .stat-box i { grid-row: span 2; color: var(--color-brand-bright); }
+.analysis-wrapper .stat-box h3 { color: var(--color-text-primary); font-size: 1.4rem; }
+.analysis-wrapper .stat-box p { color: var(--color-text-secondary); font-size: 0.72rem; }
+.analysis-wrapper .analysis-section { margin: 0 0 16px; padding: clamp(18px, 2.5vw, 25px); }
+.analysis-wrapper .section-header { align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.analysis-wrapper .section-header h2 { color: var(--color-text-primary); font-size: 1.08rem; }
+.analysis-wrapper .section-header h2 i { color: var(--color-brand-bright); }
+.analysis-wrapper .section-subtitle { color: var(--color-text-secondary); }
+.analysis-wrapper .skills-grid { gap: 9px; }
+.analysis-wrapper .skill-item,
+.analysis-wrapper .suggestion-card,
+.analysis-wrapper .recommendation-card {
+    border-color: var(--color-border);
+    background: color-mix(in srgb, var(--color-surface-raised) 72%, transparent);
+}
+.analysis-wrapper .skill-item { color: var(--color-text-primary); }
+.analysis-wrapper .recommendations-list { gap: 12px; }
+.analysis-wrapper .recommendation-card { padding: 19px; transition: transform 160ms ease, border-color 160ms ease; }
+.analysis-wrapper .recommendation-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--color-brand) 42%, var(--color-border)); }
+.analysis-wrapper .rec-info h3,
+.analysis-wrapper .skills-analysis h4 { color: var(--color-text-primary); }
+.analysis-wrapper .rec-info p,
+.analysis-wrapper .rec-body,
+.analysis-wrapper .empty-recommendations p { color: var(--color-text-secondary); }
+.analysis-wrapper .match-circle { box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--color-brand) 10%, transparent); }
+.analysis-wrapper .skill-tag { color: var(--color-brand-bright); border-color: color-mix(in srgb, var(--color-brand) 18%, transparent); background: color-mix(in srgb, var(--color-brand) 8%, transparent); }
+.analysis-wrapper .skill-tag.missing { color: var(--color-warning); border-color: color-mix(in srgb, var(--color-warning) 22%, transparent); background: color-mix(in srgb, var(--color-warning) 8%, transparent); }
+.analysis-wrapper .btn-view-job,
+.analysis-wrapper .btn-apply-job,
+.analysis-wrapper .btn-action {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    font: 700 0.76rem var(--font-sans);
+    text-decoration: none;
+    transition: transform 150ms ease, border-color 150ms ease, filter 150ms ease;
+}
+.analysis-wrapper .btn-view-job { color: var(--color-text-primary); background: var(--color-surface-raised); }
+.analysis-wrapper .btn-apply-job,
+.analysis-wrapper .btn-action.btn-primary { border-color: transparent; color: var(--color-brand-contrast); background: var(--gradient-1); }
+.analysis-wrapper .btn-action.btn-secondary,
+.analysis-wrapper .btn-action.btn-outline { color: var(--color-text-primary); background: var(--color-surface-raised); }
+.analysis-wrapper .btn-view-job:hover,
+.analysis-wrapper .btn-apply-job:hover,
+.analysis-wrapper .btn-action:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.analysis-wrapper .suggestions-grid { gap: 10px; }
+.analysis-wrapper .suggestion-card { display: flex; align-items: flex-start; gap: 10px; padding: 13px; }
+.analysis-wrapper .suggestion-card i { color: var(--color-brand-bright); }
+.analysis-wrapper .suggestion-card p { color: var(--color-text-secondary); }
+.analysis-wrapper .action-section { gap: 9px; margin-top: 18px; }
+
+:root[data-theme] .profile-settings-wrapper { padding: 6px 0 40px; }
+.profile-settings-wrapper .profile-banner {
+    height: auto;
+    min-height: 190px;
+    margin-bottom: 18px;
+    border: 1px solid color-mix(in srgb, var(--color-brand) 20%, var(--color-border));
+    background:
+        radial-gradient(circle at 82% 10%, var(--color-glow-primary), transparent 18rem),
+        linear-gradient(130deg, var(--color-surface-raised), var(--color-surface));
+    box-shadow: var(--shadow-panel);
+}
+.profile-settings-wrapper .banner-overlay { background: none; }
+.profile-settings-wrapper .profile-header-content { min-height: 190px; align-items: center; gap: 22px; padding: 25px 28px; }
+.profile-settings-wrapper .profile-avatar-large { width: 100px; height: 100px; flex: 0 0 100px; padding: 3px; border: 2px solid color-mix(in srgb, var(--color-brand) 42%, var(--color-border)); background: var(--color-surface); box-shadow: none; }
+.profile-settings-wrapper .avatar-placeholder { background: var(--gradient-1); color: var(--color-brand-contrast); font-size: 2.2rem; }
+.profile-settings-wrapper .avatar-upload-btn { width: 30px; height: 30px; border: 2px solid var(--color-surface); background: var(--color-brand); color: var(--color-brand-contrast); box-shadow: none; }
+.profile-settings-wrapper .avatar-upload-btn:hover { background: var(--color-brand-strong); }
+.profile-settings-wrapper .profile-header-info { color: var(--color-text-primary); }
+.profile-settings-wrapper .profile-header-info h1 { color: var(--color-text-primary); font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -0.035em; }
+.profile-settings-wrapper .user-email,
+.profile-settings-wrapper .member-since { color: var(--color-text-secondary); font-size: 0.8rem; }
+.profile-settings-wrapper .user-email i,
+.profile-settings-wrapper .member-since i { color: var(--color-brand-bright); }
+.profile-settings-wrapper .profile-content-grid { grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.7fr); gap: 16px; margin-top: 0; }
+.profile-settings-wrapper .profile-sidebar-menu { gap: 14px; }
+.profile-settings-wrapper .sidebar-menu-card,
+.profile-settings-wrapper .profile-stats-card,
+.profile-settings-wrapper .form-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface-overlay);
+    box-shadow: var(--shadow-panel);
+}
+.profile-settings-wrapper .sidebar-menu-card,
+.profile-settings-wrapper .profile-stats-card { padding: 18px; }
+.profile-settings-wrapper .sidebar-menu-card h3,
+.profile-settings-wrapper .profile-stats-card h4 { color: var(--color-text-primary); font-size: 0.9rem; }
+.profile-settings-wrapper .sidebar-menu-card h3 i { color: var(--color-brand-bright); }
+.profile-settings-wrapper .settings-menu li { color: var(--color-text-secondary); font-size: 0.78rem; }
+.profile-settings-wrapper .settings-menu li a { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.profile-settings-wrapper .settings-menu li:hover,
+.profile-settings-wrapper .settings-menu li.active { background: color-mix(in srgb, var(--color-brand) 10%, transparent); color: var(--color-brand-bright); }
+.profile-settings-wrapper .completion-circle {
+    position: relative;
+    display: grid;
+    width: 112px;
+    height: 112px;
+    margin: 15px auto 10px;
+    place-items: center;
+    border-radius: 50%;
+    background: conic-gradient(var(--color-brand) var(--completion), color-mix(in srgb, var(--color-text-muted) 20%, transparent) 0);
+}
+.profile-settings-wrapper .completion-circle::before { position: absolute; inset: 7px; border-radius: inherit; background: var(--color-surface); content: ""; }
+.profile-settings-wrapper .completion-number { position: relative; z-index: 1; color: var(--color-text-primary); font-size: 1.35rem; font-weight: 800; }
+.profile-settings-wrapper .completion-hint { color: var(--color-text-secondary); font-size: 0.72rem; text-align: center; }
+.profile-settings-wrapper .profile-main-content { min-width: 0; }
+.profile-settings-wrapper .modern-profile-form { display: grid; gap: 13px; }
+.profile-settings-wrapper .form-card { overflow: hidden; }
+.profile-settings-wrapper .form-card:hover { transform: none; }
+.profile-settings-wrapper .form-card-header { display: flex; align-items: center; gap: 11px; padding: 15px 19px; border-bottom: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-brand) 5%, var(--color-surface)); }
+.profile-settings-wrapper .form-card-header i { color: var(--color-brand-bright); }
+.profile-settings-wrapper .form-card-header h3 { color: var(--color-text-primary); font-size: 0.9rem; }
+.profile-settings-wrapper .form-card-body { display: grid; gap: 15px; padding: 19px; }
+.profile-settings-wrapper .form-grid-2 { gap: 14px; }
+.profile-settings-wrapper .modern-form-group { display: grid; gap: 7px; margin: 0; }
+.profile-settings-wrapper .modern-label { color: var(--color-text-primary); font-size: 0.76rem; font-weight: 700; }
+.profile-settings-wrapper .modern-label i,
+.profile-settings-wrapper .input-help i { color: var(--color-brand-bright); }
+.profile-settings-wrapper .label-hint,
+.profile-settings-wrapper .input-help { color: var(--color-text-muted); font-size: 0.68rem; }
+.profile-settings-wrapper .input-wrapper input,
+.profile-settings-wrapper .input-wrapper textarea,
+.profile-settings-wrapper .input-wrapper select {
+    min-height: 42px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: color-mix(in srgb, var(--color-canvas) 72%, transparent);
+    color: var(--color-text-primary);
+    font: 500 0.82rem var(--font-sans);
+}
+.profile-settings-wrapper .input-wrapper textarea { min-height: 100px; }
+.profile-settings-wrapper .input-wrapper input:focus,
+.profile-settings-wrapper .input-wrapper textarea:focus,
+.profile-settings-wrapper .input-wrapper select:focus { border-color: var(--color-brand); box-shadow: var(--focus-ring); }
+.profile-settings-wrapper .input-icon { color: var(--color-text-muted); }
+.profile-settings-wrapper .form-actions-modern { gap: 9px; padding: 6px 0 0; }
+.profile-settings-wrapper .btn-modern { min-height: 42px; padding: 10px 15px; border: 1px solid var(--color-border); border-radius: var(--radius-control); font: 700 0.78rem var(--font-sans); }
+.profile-settings-wrapper .btn-primary-modern { color: var(--color-brand-contrast); background: var(--gradient-1); box-shadow: 0 8px 22px color-mix(in srgb, var(--color-brand) 18%, transparent); }
+.profile-settings-wrapper .btn-primary-modern:hover { transform: translateY(-1px); box-shadow: 0 10px 24px color-mix(in srgb, var(--color-brand) 22%, transparent); }
+.profile-settings-wrapper .btn-secondary-modern { color: var(--color-text-primary); background: var(--color-surface-raised); }
+.profile-settings-wrapper .btn-secondary-modern:hover { background: color-mix(in srgb, var(--color-brand) 8%, var(--color-surface-raised)); }
+
+:root[data-theme='pure-light'] .analysis-wrapper .score-card-main,
+:root[data-theme='pure-light'] .analysis-wrapper .stat-box,
+:root[data-theme='pure-light'] .analysis-wrapper .analysis-section,
+:root[data-theme='pure-light'] .analysis-wrapper .recommendation-card,
+:root[data-theme='pure-light'] .analysis-wrapper .suggestion-card,
+:root[data-theme='pure-light'] .profile-settings-wrapper .sidebar-menu-card,
+:root[data-theme='pure-light'] .profile-settings-wrapper .profile-stats-card,
+:root[data-theme='pure-light'] .profile-settings-wrapper .form-card {
+    background: #ffffff;
+}
+:root[data-theme='pure-light'] .analysis-wrapper .skill-item,
+:root[data-theme='pure-light'] .analysis-wrapper .recommendation-card,
+:root[data-theme='pure-light'] .analysis-wrapper .suggestion-card { background: #f7f8fc; }
+:root[data-theme='pure-light'] .profile-settings-wrapper .profile-banner { background: radial-gradient(circle at 82% 10%, var(--color-glow-primary), transparent 18rem), #ffffff; }
+:root[data-theme='pure-light'] .profile-settings-wrapper .form-card-header { background: #f7f8fc; }
+
+@media (max-width: 900px) {
+    .analysis-wrapper .score-section { grid-template-columns: 1fr; }
+    .analysis-wrapper .quick-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .profile-settings-wrapper .profile-content-grid { grid-template-columns: 1fr; }
+    .profile-settings-wrapper .profile-sidebar-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+    .analysis-wrapper { padding-top: 2px; }
+    .analysis-wrapper .analysis-header h1 { align-items: flex-start; font-size: 1.65rem; }
+    .analysis-wrapper .quick-stats { grid-template-columns: 1fr; }
+    .analysis-wrapper .score-card-main { padding: 18px; }
+    .analysis-wrapper .action-section { align-items: stretch; flex-direction: column; }
+    .profile-settings-wrapper .profile-header-content { align-items: flex-start; flex-direction: column; padding: 20px; }
+    .profile-settings-wrapper .profile-sidebar-menu { grid-template-columns: 1fr; }
+    .profile-settings-wrapper .form-card-body { padding: 15px; }
+    .profile-settings-wrapper .form-actions-modern { flex-direction: column; }
+    .profile-settings-wrapper .btn-modern { width: 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .analysis-wrapper .recommendation-card,
+    .profile-settings-wrapper .btn-modern { transition: none; }
+}
+
+:root[data-theme] .page-container,
+:root[data-theme] .saved-resumes-container,
+:root[data-theme] .recommended-jobs-wrapper,
+:root[data-theme] .job-listings-wrapper { width: min(1320px, 100%); margin: 0 auto; padding: 8px 0 42px; }
+
+:root[data-theme] .page-container .card,
+:root[data-theme] .page-container .info-card,
+:root[data-theme] .page-container .application-card,
+:root[data-theme] .page-container .job-match-card,
+:root[data-theme] .saved-resumes-container .resume-card,
+:root[data-theme] .saved-resumes-container .empty-state,
+:root[data-theme] .recommended-jobs-wrapper .recommendation-card,
+:root[data-theme] .job-listings-wrapper .search-section,
+:root[data-theme] .job-listings-wrapper .results-header,
+:root[data-theme] .job-listings-wrapper .job-card-advanced {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface-overlay);
+    box-shadow: var(--shadow-panel);
+}
+
+:root[data-theme] .page-container .card { padding: 22px; }
+:root[data-theme] .job-listings-wrapper .listings-header h1,
+:root[data-theme] .saved-resumes-container .header-left h2,
+:root[data-theme] .recommended-jobs-wrapper .header-content h1,
+:root[data-theme] .page-container .page-title { color: var(--color-text-primary); letter-spacing: -0.035em; }
+:root[data-theme] .job-listings-wrapper .listings-header p,
+:root[data-theme] .saved-resumes-container .header-left p,
+:root[data-theme] .recommended-jobs-wrapper .header-content p { color: var(--color-text-secondary); }
+
+:root[data-theme] .saved-resumes-container .resumes-header,
+:root[data-theme] .recommended-jobs-wrapper .recommended-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 18px;
+    padding: 23px;
+    border: 1px solid color-mix(in srgb, var(--color-brand) 20%, var(--color-border));
+    border-radius: var(--radius-panel);
+    background:
+        radial-gradient(circle at 88% 0, var(--color-glow-primary), transparent 16rem),
+        var(--color-surface-overlay);
+    box-shadow: var(--shadow-panel);
+    color: var(--color-text-primary);
+}
+:root[data-theme] .saved-resumes-container .resumes-grid,
+:root[data-theme] .recommended-jobs-wrapper .recommendations-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 15px; }
+:root[data-theme] .saved-resumes-container .resume-card,
+:root[data-theme] .recommended-jobs-wrapper .recommendation-card { padding: 19px; transition: transform 160ms ease, border-color 160ms ease; }
+:root[data-theme] .saved-resumes-container .resume-card:hover,
+:root[data-theme] .recommended-jobs-wrapper .recommendation-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--color-brand) 38%, var(--color-border)); }
+:root[data-theme] .saved-resumes-container .resume-info h3,
+:root[data-theme] .saved-resumes-container .resume-skills h4,
+:root[data-theme] .recommended-jobs-wrapper .rec-title-section h3,
+:root[data-theme] .recommended-jobs-wrapper .skills-analysis-section h4,
+:root[data-theme] .recommended-jobs-wrapper .recommendation-reason h4 { color: var(--color-text-primary); }
+:root[data-theme] .saved-resumes-container .upload-date,
+:root[data-theme] .saved-resumes-container .score-label,
+:root[data-theme] .saved-resumes-container .stat-item,
+:root[data-theme] .saved-resumes-container .no-skills,
+:root[data-theme] .recommended-jobs-wrapper .rec-title-section p,
+:root[data-theme] .recommended-jobs-wrapper .detail-item,
+:root[data-theme] .recommended-jobs-wrapper .learning-tip,
+:root[data-theme] .recommended-jobs-wrapper .reason-list { color: var(--color-text-secondary); }
+:root[data-theme] .saved-resumes-container .resume-icon,
+:root[data-theme] .recommended-jobs-wrapper .header-content > i { color: var(--color-brand-bright); }
+:root[data-theme] .saved-resumes-container .resume-card-footer { gap: 8px; flex-wrap: wrap; }
+:root[data-theme] .saved-resumes-container .btn-action,
+:root[data-theme] .saved-resumes-container .btn-upload-new,
+:root[data-theme] .saved-resumes-container .btn-upload-large {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 39px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    font: 700 0.73rem var(--font-sans);
+    text-decoration: none;
+    transition: transform 150ms ease, border-color 150ms ease, filter 150ms ease;
+}
+:root[data-theme] .saved-resumes-container .btn-action.btn-primary,
+:root[data-theme] .saved-resumes-container .btn-upload-new,
+:root[data-theme] .saved-resumes-container .btn-upload-large { border-color: transparent; background: var(--gradient-1); color: var(--color-brand-contrast); }
+:root[data-theme] .saved-resumes-container .btn-action.btn-secondary { background: var(--color-surface-raised); color: var(--color-text-primary); }
+:root[data-theme] .saved-resumes-container .btn-action.btn-danger { background: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface-raised)); color: var(--color-danger); }
+:root[data-theme] .saved-resumes-container .btn-action:hover,
+:root[data-theme] .saved-resumes-container .btn-upload-new:hover,
+:root[data-theme] .saved-resumes-container .btn-upload-large:hover { transform: translateY(-1px); filter: brightness(1.05); }
+:root[data-theme] .saved-resumes-container .skill-tag,
+:root[data-theme] .recommended-jobs-wrapper .skill-tag { color: var(--color-brand-bright); background: color-mix(in srgb, var(--color-brand) 9%, transparent); border: 1px solid color-mix(in srgb, var(--color-brand) 18%, transparent); }
+:root[data-theme] .recommended-jobs-wrapper .skill-tag.missing { color: var(--color-warning); background: color-mix(in srgb, var(--color-warning) 8%, transparent); border-color: color-mix(in srgb, var(--color-warning) 20%, transparent); }
+
+:root[data-theme] .job-listings-wrapper .search-section,
+:root[data-theme] .job-listings-wrapper .results-header { padding: 17px; }
+:root[data-theme] .job-listings-wrapper .search-input-wrapper,
+:root[data-theme] .job-listings-wrapper .location-input-wrapper { border-color: var(--color-border); background: var(--color-surface-raised); }
+:root[data-theme] .job-listings-wrapper .search-input-wrapper i,
+:root[data-theme] .job-listings-wrapper .location-input-wrapper i { color: var(--color-brand-bright); }
+:root[data-theme] .job-listings-wrapper .filters-panel,
+:root[data-theme] .job-listings-wrapper .filter-group,
+:root[data-theme] .job-listings-wrapper .checkbox-label { border-color: var(--color-border); background: color-mix(in srgb, var(--color-surface-raised) 72%, transparent); color: var(--color-text-secondary); }
+:root[data-theme] .job-listings-wrapper .filter-group h4,
+:root[data-theme] .job-listings-wrapper .results-header h3,
+:root[data-theme] .job-listings-wrapper .job-title-section h3,
+:root[data-theme] .job-listings-wrapper .company-details h4 { color: var(--color-text-primary); }
+:root[data-theme] .job-listings-wrapper .job-card-advanced { padding: 18px; transition: transform 160ms ease, border-color 160ms ease; }
+:root[data-theme] .job-listings-wrapper .job-card-advanced:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--color-brand) 40%, var(--color-border)); }
+:root[data-theme] .job-listings-wrapper .industry,
+:root[data-theme] .job-listings-wrapper .location,
+:root[data-theme] .job-listings-wrapper .posted-time,
+:root[data-theme] .job-listings-wrapper .salary-range { color: var(--color-text-secondary); }
+:root[data-theme] .job-listings-wrapper .company-website,
+:root[data-theme] .job-listings-wrapper .match-indicator { color: var(--color-brand-bright); }
+:root[data-theme] .job-listings-wrapper .skill-tag { color: var(--color-brand-bright); border: 1px solid color-mix(in srgb, var(--color-brand) 18%, transparent); background: color-mix(in srgb, var(--color-brand) 8%, transparent); }
+:root[data-theme] .job-listings-wrapper .btn-primary { color: var(--color-brand-contrast); background: var(--gradient-1); }
+:root[data-theme] .job-listings-wrapper .btn-secondary,
+:root[data-theme] .job-listings-wrapper .btn-toggle-filters { color: var(--color-text-primary); border-color: var(--color-border); background: var(--color-surface-raised); }
+
+:root[data-theme] .page-container .job-detail-header,
+:root[data-theme] .page-container .job-main > .card,
+:root[data-theme] .page-container .job-sidebar > .card { border: 1px solid var(--color-border); background: var(--color-surface-overlay); color: var(--color-text-primary); }
+:root[data-theme] .page-container .job-title-section h1,
+:root[data-theme] .page-container .job-main h2,
+:root[data-theme] .page-container .action-card h3,
+:root[data-theme] .page-container .info-card h3,
+:root[data-theme] .page-container .skills-match-card h3,
+:root[data-theme] .page-container .skills-missing-card h3 { color: var(--color-text-primary); }
+:root[data-theme] .page-container .job-meta span,
+:root[data-theme] .page-container .info-item,
+:root[data-theme] .page-container .salary-range { color: var(--color-text-secondary); }
+:root[data-theme] .page-container .job-meta i,
+:root[data-theme] .page-container .job-main h2 i { color: var(--color-brand-bright); }
+:root[data-theme] .page-container .skill-tag { color: var(--color-brand-contrast); background: var(--gradient-1); }
+:root[data-theme] .page-container .info-item { border-color: var(--color-border); }
+:root[data-theme] .page-container .info-label { color: var(--color-text-muted); }
+:root[data-theme] .page-container .btn-primary { color: var(--color-brand-contrast); background: var(--gradient-1); }
+:root[data-theme] .page-container .btn-secondary,
+:root[data-theme] .page-container .btn-outline { color: var(--color-text-primary); border-color: var(--color-border); background: var(--color-surface-raised); }
+
+:root[data-theme] .upload-section { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr); gap: 16px; }
+:root[data-theme] .upload-card,
+:root[data-theme] .upload-section .info-card,
+:root[data-theme] .application-card,
+:root[data-theme] .match-intro,
+:root[data-theme] .job-match-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface-overlay);
+    box-shadow: var(--shadow-panel);
+}
+:root[data-theme] .upload-card { padding: 25px; text-align: center; }
+:root[data-theme] .upload-icon { color: var(--color-brand-bright); }
+:root[data-theme] .upload-card h2,
+:root[data-theme] .upload-section .info-card h3,
+:root[data-theme] .application-card h3,
+:root[data-theme] .job-match-card h3 { color: var(--color-text-primary); }
+:root[data-theme] .upload-card p,
+:root[data-theme] .upload-section .info-card li,
+:root[data-theme] .application-card,
+:root[data-theme] .job-match-card p { color: var(--color-text-secondary); }
+:root[data-theme] .upload-section .info-card { padding: 22px; }
+:root[data-theme] .upload-section .info-card li i { color: var(--color-success); }
+:root[data-theme] .applications-kanban,
+:root[data-theme] .job-matches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+:root[data-theme] .application-card,
+:root[data-theme] .job-match-card { padding: 19px; }
+:root[data-theme] .application-card .app-header,
+:root[data-theme] .application-card .app-footer,
+:root[data-theme] .job-match-card .match-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+:root[data-theme] .application-card .app-company,
+:root[data-theme] .application-card .app-location,
+:root[data-theme] .application-card .app-date { color: var(--color-text-secondary); }
+:root[data-theme] .application-card .match-fill,
+:root[data-theme] .job-match-card .progress-fill { background: var(--gradient-2); }
+:root[data-theme] .match-intro { display: flex; align-items: center; gap: 13px; margin-bottom: 16px; padding: 18px; color: var(--color-text-secondary); }
+:root[data-theme] .match-intro i { color: var(--color-brand-bright); font-size: 1.3rem; }
+
+:root[data-theme='pure-light'] .saved-resumes-container .resumes-header,
+:root[data-theme='pure-light'] .recommended-jobs-wrapper .recommended-header { background: radial-gradient(circle at 88% 0, var(--color-glow-primary), transparent 16rem), #ffffff; }
+:root[data-theme='pure-light'] .saved-resumes-container .resume-card,
+:root[data-theme='pure-light'] .recommended-jobs-wrapper .recommendation-card,
+:root[data-theme='pure-light'] .job-listings-wrapper .search-section,
+:root[data-theme='pure-light'] .job-listings-wrapper .results-header,
+:root[data-theme='pure-light'] .job-listings-wrapper .job-card-advanced,
+:root[data-theme='pure-light'] .page-container .card,
+:root[data-theme='pure-light'] .page-container .info-card,
+:root[data-theme='pure-light'] .page-container .application-card,
+:root[data-theme='pure-light'] .page-container .job-match-card,
+:root[data-theme='pure-light'] .upload-card,
+:root[data-theme='pure-light'] .upload-section .info-card,
+:root[data-theme='pure-light'] .match-intro {
+    background: #ffffff;
+}
+:root[data-theme='pure-light'] .job-listings-wrapper .filters-panel,
+:root[data-theme='pure-light'] .job-listings-wrapper .filter-group,
+:root[data-theme='pure-light'] .job-listings-wrapper .checkbox-label,
+:root[data-theme='pure-light'] .job-listings-wrapper .search-input-wrapper,
+:root[data-theme='pure-light'] .job-listings-wrapper .location-input-wrapper { background: #f7f8fc; }
+:root[data-theme='pure-light'] .job-listings-wrapper .job-title-section h3,
+:root[data-theme='pure-light'] .saved-resumes-container .resume-info h3,
+:root[data-theme='pure-light'] .recommended-jobs-wrapper .rec-title-section h3,
+:root[data-theme='pure-light'] .page-container .job-title-section h1 { color: var(--color-text-primary); }
+
+@media (max-width: 760px) {
+    :root[data-theme] .upload-section { grid-template-columns: 1fr; }
+    :root[data-theme] .saved-resumes-container .resumes-header,
+    :root[data-theme] .recommended-jobs-wrapper .recommended-header { align-items: flex-start; flex-direction: column; }
+    :root[data-theme] .page-container .job-detail-content { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+    :root[data-theme] .page-container,
+    :root[data-theme] .saved-resumes-container,
+    :root[data-theme] .recommended-jobs-wrapper,
+    :root[data-theme] .job-listings-wrapper { padding: 2px 0 32px; }
+    :root[data-theme] .page-container .card,
+    :root[data-theme] .saved-resumes-container .resume-card,
+    :root[data-theme] .recommended-jobs-wrapper .recommendation-card,
+    :root[data-theme] .job-listings-wrapper .job-card-advanced { padding: 15px; }
+    :root[data-theme] .saved-resumes-container .resume-card-header,
+    :root[data-theme] .page-container .job-detail-header,
+    :root[data-theme] .recommended-jobs-wrapper .rec-header { align-items: flex-start; flex-wrap: wrap; }
+    :root[data-theme] .page-container .job-detail-header { flex-direction: column; }
+    :root[data-theme] .page-container .job-meta { gap: 9px 14px; }
+    :root[data-theme] .saved-resumes-container .resume-card-footer,
+    :root[data-theme] .page-container .job-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :root[data-theme] .saved-resumes-container .resume-card-footer .btn-action:first-child { grid-column: 1 / -1; }
+    :root[data-theme] .application-card .app-header,
+    :root[data-theme] .application-card .app-footer,
+    :root[data-theme] .job-match-card .match-footer { align-items: flex-start; flex-wrap: wrap; }
+    :root[data-theme] .profile-settings-wrapper .profile-header-content { gap: 14px; }
+    :root[data-theme] .profile-settings-wrapper .profile-avatar-large { width: 82px; height: 82px; flex-basis: 82px; }
+    :root[data-theme] .analysis-wrapper .section-header { flex-direction: column; }
+}
+
+@media (max-width: 380px) {
+    :root[data-theme] .page-container .job-actions,
+    :root[data-theme] .saved-resumes-container .resume-card-footer { grid-template-columns: 1fr; }
+    :root[data-theme] .saved-resumes-container .resume-card-footer .btn-action:first-child { grid-column: auto; }
+    :root[data-theme] .profile-settings-wrapper .form-card-header,
+    :root[data-theme] .profile-settings-wrapper .form-card-body { padding-inline: 13px; }
+    :root[data-theme] .analysis-wrapper .score-number { font-size: 2.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root[data-theme] .saved-resumes-container .resume-card,
+    :root[data-theme] .recommended-jobs-wrapper .recommendation-card,
+    :root[data-theme] .job-listings-wrapper .job-card-advanced { transition: none; }
+}

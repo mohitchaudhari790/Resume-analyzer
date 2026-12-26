@@ -1,6 +1,6 @@
 {% extends 'portal/base.html' %}
 
-{% block title %}{{ job.title }} - Job Details{% endblock %}
+{% block title %}{{ job.title }} - Job Details - CAREER AI{% endblock %}
 
 {% block content %}
 <div class="page-container">
@@ -421,6 +421,125 @@
         gap: 20px;
         text-align: center;
     }
+}
+
+.job-detail-container .card {
+    color: var(--color-text-primary);
+    background: linear-gradient(145deg, var(--color-surface-raised), var(--color-surface));
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-panel);
+}
+
+.job-detail-container .job-title-section h1,
+.job-detail-container .job-main h2,
+.job-detail-container .action-card h3,
+.job-detail-container .info-card h3,
+.job-detail-container .skills-match-card h3,
+.job-detail-container .skills-missing-card h3 {
+    color: var(--color-text-primary);
+}
+
+.job-detail-container .job-meta span,
+.job-detail-container .match-score-badge span,
+.job-detail-container .tip-info {
+    color: var(--color-text-secondary);
+}
+
+.job-detail-container .job-meta i,
+.job-detail-container .job-main h2 i {
+    color: var(--color-brand-bright);
+}
+
+.job-detail-container .match-circle.high,
+.job-detail-container .match-circle.medium,
+.job-detail-container .match-circle.low {
+    color: var(--color-danger);
+    background: color-mix(in srgb, var(--color-danger) 16%, var(--color-surface-raised));
+    border: 1px solid color-mix(in srgb, var(--color-danger) 36%, transparent);
+    box-shadow: none;
+}
+
+.job-detail-container .match-circle.high {
+    color: var(--color-success);
+    background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface-raised));
+    border-color: color-mix(in srgb, var(--color-success) 36%, transparent);
+}
+
+.job-detail-container .match-circle.medium {
+    color: var(--color-warning);
+    background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface-raised));
+    border-color: color-mix(in srgb, var(--color-warning) 36%, transparent);
+}
+
+.job-detail-container .skill-tag {
+    color: var(--color-brand-bright);
+    background: color-mix(in srgb, var(--color-brand) 12%, var(--color-surface));
+    border: 1px solid color-mix(in srgb, var(--color-brand) 28%, transparent);
+}
+
+.job-detail-container .salary-range,
+.job-detail-container .info-item {
+    color: var(--color-text-primary);
+}
+
+.job-detail-container .info-item {
+    border-color: var(--color-border);
+}
+
+.job-detail-container .info-label {
+    color: var(--color-text-secondary);
+}
+
+.job-detail-container .btn-primary {
+    color: var(--color-brand-contrast);
+    background: var(--gradient-1);
+}
+
+.job-detail-container .btn-secondary,
+.job-detail-container .btn-outline {
+    color: var(--color-text-primary);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border-strong);
+}
+
+.job-detail-container .btn-secondary:hover,
+.job-detail-container .btn-outline:hover {
+    color: var(--color-brand-bright);
+    background: color-mix(in srgb, var(--color-brand) 10%, var(--color-surface-raised));
+    border-color: var(--color-brand);
+}
+
+.job-detail-container .btn-success,
+.job-detail-container .skill-badge.matched {
+    color: var(--color-success);
+    background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface-raised));
+    border: 1px solid color-mix(in srgb, var(--color-success) 30%, transparent);
+}
+
+.job-detail-container .skills-match-card {
+    background: color-mix(in srgb, var(--color-success) 8%, var(--color-surface-raised));
+    border-color: color-mix(in srgb, var(--color-success) 30%, var(--color-border));
+}
+
+.job-detail-container .skills-match-card h3,
+.job-detail-container .match-info {
+    color: var(--color-success);
+}
+
+.job-detail-container .skills-missing-card {
+    background: color-mix(in srgb, var(--color-warning) 8%, var(--color-surface-raised));
+    border-color: color-mix(in srgb, var(--color-warning) 34%, var(--color-border));
+}
+
+.job-detail-container .skills-missing-card h3,
+.job-detail-container .skill-badge.missing,
+.job-detail-container .tip-info i {
+    color: var(--color-warning);
+}
+
+.job-detail-container .skill-badge.missing {
+    background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface));
+    border: 1px solid color-mix(in srgb, var(--color-warning) 30%, transparent);
 }
 </style>
 {% endblock %}

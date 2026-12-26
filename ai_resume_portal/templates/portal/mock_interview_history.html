@@ -1,0 +1,55 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}Mock Interview History | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/mock-interviews.css' %}">{% endblock %}
+
+{% block content %}
+<main class="interview-page">
+    <header class="interview-heading interview-heading-row">
+        <div>
+            <p class="interview-eyebrow">Practice room</p>
+            <h1>Mock interviews</h1>
+            <p>Resume an in-progress session or review a completed report.</p>
+        </div>
+        <a class="interview-button primary" href="{% url 'mock_interview_setup' %}"><i class="fas fa-plus" aria-hidden="true"></i> New interview</a>
+    </header>
+
+    {% if sessions %}
+    <div class="interview-session-list">
+        {% for session in sessions %}
+        <article class="interview-card interview-session-card">
+            <div class="interview-session-main">
+                <div class="interview-session-title">
+                    <h2>{{ session.target_role }}</h2>
+                    <span class="interview-status {% if session.status == 'completed' %}complete{% else %}in-progress{% endif %}">
+                        {{ session.get_status_display }}
+                    </span>
+                </div>
+                <p class="interview-session-details">
+                    {{ session.get_difficulty_display }} · {{ session.question_count }} questions
+                    · {{ session.answered_count }} answered
+                </p>
+                <p class="interview-session-date">Started {{ session.created_at|date:"M j, Y · P" }}</p>
+            </div>
+            <div class="interview-session-action">
+                {% if session.status == 'completed' %}
+                    {% if session.score != None %}<span class="interview-history-score">{{ session.score }}<small>/100</small></span>{% endif %}
+                    <a class="interview-button secondary" href="{% url 'mock_interview_report' session.id %}">View report</a>
+                {% else %}
+                    <a class="interview-button primary" href="{% url 'mock_interview_question' session.id session.continue_question %}">Continue</a>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <section class="interview-card interview-empty-state">
+        <div class="interview-empty-icon"><i class="fas fa-comments" aria-hidden="true"></i></div>
+        <h2>Your practice history starts here</h2>
+        <p>Start a role-specific session. Your answers are saved as you move between questions.</p>
+        <a class="interview-button primary" href="{% url 'mock_interview_setup' %}">Set up an interview</a>
+    </section>
+    {% endif %}
+</main>
+{% endblock %}

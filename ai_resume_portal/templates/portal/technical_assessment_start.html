@@ -1,0 +1,31 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}Assessment Setup | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}">{% endblock %}
+{% block content %}
+<main class="technical-page part3-page part3-assessment-setup">
+    <nav class="tech-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'technical_assessments' %}">Assessments</a><i class="fas fa-chevron-right"></i><span>Setup</span></nav>
+    <section class="tech-panel part3-setup-card">
+        <p class="tech-eyebrow">{{ scope_type|upper }} TEST</p><h1>{{ scope_title }}</h1><p>Question count options depend on the number of active questions in this database bank. Question and option order are randomized for each attempt.</p>
+        {% if form.non_field_errors %}<div class="tech-form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        {% if not form.fields.question_count.choices %}<div class="tech-setup-note"><span class="tech-setup-icon"><i class="fas fa-circle-info"></i></span><div><h2>Question bank needs more content</h2><p>There are not enough active questions for a 10-question assessment in the current selection{% if form.difficulty.value != 'all' %} and difficulty{% endif %}. An administrator can add questions through Django Admin.</p></div></div>{% endif %}
+        <form method="post" class="part3-setup-form">{% csrf_token %}
+            <div><label for="{{ form.question_count.id_for_label }}">{{ form.question_count.label }}</label>{{ form.question_count }}{{ form.question_count.errors }}</div>
+            <div><label for="{{ form.difficulty.id_for_label }}">Difficulty</label>{{ form.difficulty }}{{ form.difficulty.errors }}</div>
+            <label class="part3-timed-choice"><input type="checkbox" id="{{ form.timed.id_for_label }}" name="{{ form.timed.html_name }}" {% if form.timed.value %}checked{% endif %}><span>Timed assessment</span></label>
+            <div id="assessment-duration"><label for="{{ form.duration_minutes.id_for_label }}">{{ form.duration_minutes.label }}</label>{{ form.duration_minutes }}{{ form.duration_minutes.errors }}</div>
+            <button type="submit" class="tech-button tech-button-primary" {% if not form.fields.question_count.choices %}disabled{% endif %}><i class="fas fa-play"></i> Start assessment</button>
+        </form>
+        <p class="tech-code-caption">Available bank sizes: all levels {{ available_counts.10 }} questions; Easy {{ available_for_difficulty.easy }}, Medium {{ available_for_difficulty.medium }}, Hard {{ available_for_difficulty.hard }}.</p>
+    </section>
+</main>
+<script>
+(() => {
+    const timer = document.getElementById('{{ form.timed.id_for_label }}');
+    const duration = document.getElementById('assessment-duration');
+    const sync = () => { duration.hidden = !timer.checked; };
+    timer.addEventListener('change', sync);
+    sync();
+})();
+</script>
+{% endblock %}

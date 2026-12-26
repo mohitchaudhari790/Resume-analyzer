@@ -1,0 +1,126 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}Aptitude preparation | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/aptitude.css' %}">{% endblock %}
+
+{% block content %}
+<main class="aptitude-page">
+    <header class="apt-hero">
+        <div>
+            <p class="apt-eyebrow">Placement preparation</p>
+            <h1>Aptitude practice</h1>
+            <p>Build speed and accuracy with curated quantitative, logical reasoning, and verbal ability MCQs.</p>
+        </div>
+        <a class="apt-button apt-button-secondary" href="{% url 'aptitude_history' %}"><i class="fas fa-clock-rotate-left"></i> Attempt history</a>
+    </header>
+
+    <section class="apt-panel apt-test-panel">
+        <div>
+            <p class="apt-eyebrow">Timed assessment</p>
+            <h2>Take a mixed aptitude test</h2>
+            <p>Choose 10, 20, or 30 questions across all three categories. Your answers are scored when you submit or when time expires.</p>
+        </div>
+        <form method="post" action="{% url 'aptitude_start' %}" class="apt-start-form">
+            {% csrf_token %}
+            <input type="hidden" name="mode" value="test">
+            <div class="apt-form-field">
+                <label for="apt-test-duration">Duration</label>
+                <select id="apt-test-duration" name="duration_minutes">
+                    <option value="10">10 minutes</option>
+                    <option value="20" selected>20 minutes</option>
+                    <option value="30">30 minutes</option>
+                </select>
+            </div>
+            <div class="apt-form-field">
+                <label for="apt-test-count">Questions</label>
+                <select id="apt-test-count" name="question_count">
+                    <option value="10">10 questions</option>
+                    <option value="20" selected>20 questions</option>
+                    <option value="30">30 questions</option>
+                </select>
+            </div>
+            <button type="submit" class="apt-button apt-button-primary"><i class="fas fa-play"></i> Start timed test</button>
+        </form>
+    </section>
+
+    {% if topic_statistics %}
+    <section class="apt-panel apt-stats-panel">
+        <div class="apt-section-heading">
+            <div><p class="apt-eyebrow">Based on submitted answers</p><h2>Topic performance</h2></div>
+            {% if topic_statistics.0.percent < 75 %}
+            <span class="apt-recommendation"><i class="fas fa-lightbulb"></i> Revisit {{ topic_statistics.0.topic }}</span>
+            {% endif %}
+        </div>
+        <div class="apt-stat-grid">
+            {% for stat in topic_statistics %}
+            <div class="apt-stat">
+                <span>{{ stat.topic }}</span>
+                <strong>{{ stat.percent }}%</strong>
+                <small>{{ stat.correct }}/{{ stat.total }} correct</small>
+                <div class="apt-mini-track"><span style="width: {{ stat.percent }}%"></span></div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="apt-section">
+        <div class="apt-section-heading">
+            <div><p class="apt-eyebrow">Choose your focus</p><h2>Practice by topic</h2></div>
+            <p>Topic practice is untimed. Save answers as you move between questions.</p>
+        </div>
+        <div class="apt-category-grid">
+            {% for category in category_topics %}
+            <article class="apt-category-card">
+                <div class="apt-category-title">
+                    <span class="apt-category-icon"><i class="fas {% if category.key == 'quantitative' %}fa-calculator{% elif category.key == 'logical' %}fa-puzzle-piece{% else %}fa-book-open{% endif %}"></i></span>
+                    <div><h3>{{ category.label }}</h3><p>{{ category.question_count }} active questions</p></div>
+                </div>
+                <div class="apt-topic-list">
+                    {% for topic in category.topics %}
+                    <form method="post" action="{% url 'aptitude_start' %}" class="apt-topic-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="mode" value="practice">
+                        <input type="hidden" name="category" value="{{ category.key }}">
+                        <input type="hidden" name="topic" value="{{ topic }}">
+                        <input type="hidden" name="duration_minutes" value="10">
+                        <span>{{ topic }}</span>
+                        <button type="submit" aria-label="Practice {{ topic }}"><i class="fas fa-arrow-right"></i></button>
+                    </form>
+                    {% empty %}
+                    <p class="apt-empty-note">No active topics yet.</p>
+                    {% endfor %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="apt-section">
+        <div class="apt-section-heading">
+            <div><p class="apt-eyebrow">Pick up where you left off</p><h2>Recent attempts</h2></div>
+            <a class="apt-inline-link" href="{% url 'aptitude_history' %}">See all attempts <i class="fas fa-arrow-right"></i></a>
+        </div>
+        {% if attempts %}
+        <div class="apt-attempt-list">
+            {% for attempt in attempts %}
+            <article class="apt-attempt-row">
+                <div>
+                    <span class="apt-status {% if attempt.status == 'submitted' %}is-submitted{% endif %}">{{ attempt.get_status_display }}</span>
+                    <h3>{% if attempt.mode == 'test' %}Mixed timed test{% else %}{{ attempt.topic }} practice{% endif %}</h3>
+                    <p>{{ attempt.started_at|date:"M j, Y · P" }} · {{ attempt.question_count }} questions{% if attempt.status == 'submitted' %} · {{ attempt.score }}%{% endif %}</p>
+                </div>
+                {% if attempt.status == 'submitted' %}
+                <a class="apt-button apt-button-secondary" href="{% url 'aptitude_result' attempt.id %}">Review result</a>
+                {% else %}
+                <a class="apt-button apt-button-primary" href="{% url 'aptitude_question' attempt.id attempt.continue_order %}">Continue</a>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="apt-panel apt-empty-state"><i class="fas fa-chart-line"></i><p>Your completed topic insights and test history will show here.</p></div>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

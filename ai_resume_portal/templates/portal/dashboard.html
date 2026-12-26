@@ -1,129 +1,312 @@
 {% extends 'portal/base.html' %}
 
-{% block title %}Dashboard - AI Resume Portal{% endblock %}
+{% block title %}Dashboard - CAREER AI{% endblock %}
 
 {% block content %}
-<div class="dashboard">
-    <h1 class="page-title">Dashboard</h1>
-    
-    <div class="stats-grid">
-        <div class="stat-card card-blue">
-            <div class="stat-icon">
-                <i class="fas fa-file-alt"></i>
+<main class="dashboard placement-dashboard">
+    <header class="dashboard-welcome">
+        <div class="welcome-copy">
+            <div class="welcome-heading-meta">
+                <span class="eyebrow"><i class="fas fa-sparkles"></i> YOUR PLACEMENT WORKSPACE</span>
+                <time class="welcome-date" datetime="{% now 'Y-m-d' %}"><i class="far fa-calendar" aria-hidden="true"></i> {% now "l, F j" %}</time>
             </div>
-            <div class="stat-info">
-                <h3>{{ resumes.count }}</h3>
-                <p>Resumes Uploaded</p>
-            </div>
+            <h1>Welcome back, {{ user.first_name|default:user.username }}</h1>
+            <p>A clear view of your preparation, applications, and next steps.</p>
         </div>
-        
-        <div class="stat-card card-green">
-            <div class="stat-icon">
-                <i class="fas fa-briefcase"></i>
-            </div>
-            <div class="stat-info">
-                <h3>{{ total_jobs }}</h3>
-                <p>Active Jobs</p>
-            </div>
+        <div class="welcome-actions">
+            <a href="{% url 'upload_resume' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add resume</a>
+            <a href="{% url 'job_listings' %}" class="btn btn-secondary"><i class="fas fa-search"></i> Explore jobs</a>
         </div>
-        
-        <div class="stat-card card-orange">
-            <div class="stat-icon">
-                <i class="fas fa-paper-plane"></i>
-            </div>
-            <div class="stat-info">
-                <h3>{{ applications.count }}</h3>
-                <p>Applications</p>
-            </div>
-        </div>
-        
-        <div class="stat-card card-purple">
-            <div class="stat-icon">
-                <i class="fas fa-bookmark"></i>
-            </div>
-            <div class="stat-info">
-                <h3>{{ saved_jobs_count }}</h3>
-                <p>Saved Jobs</p>
-            </div>
-        </div>
-    </div>
+    </header>
 
-    <div class="dashboard-grid">
-        <div class="dashboard-section">
-            <h2>Recent Resumes</h2>
-            <div class="card">
-                {% if resumes %}
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Uploaded</th>
-                            <th>ATS Score</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for resume in resumes %}
-                        <tr>
-                            <td>{{ resume.uploaded_at|date:"M d, Y" }}</td>
-                            <td>
-                                <div class="score-badge score-{{ resume.ats_score|floatformat:0 }}">
-                                    {{ resume.ats_score }}%
-                                </div>
-                            </td>
-                            <td>
-                                <a href="{% url 'analyze_resume' resume.id %}" class="btn-small">View Analysis</a>
-                            </td>
-                        </tr>
+    <section class="placement-stats" aria-label="Placement overview">
+        <article class="placement-stat">
+            <span class="placement-stat-icon violet"><i class="fas fa-file-alt"></i></span>
+            <div><p>Resumes</p><strong>{{ total_resumes }}</strong><small>uploaded to your account</small></div>
+        </article>
+        <article class="placement-stat">
+            <span class="placement-stat-icon blue"><i class="fas fa-paper-plane"></i></span>
+            <div><p>Applications</p><strong>{{ application_total }}</strong><small>submitted applications</small></div>
+        </article>
+        <article class="placement-stat">
+            <span class="placement-stat-icon cyan"><i class="fas fa-comments"></i></span>
+            <div><p>Interview stage</p><strong>{{ interview_stage_count }}</strong><small>applications marked interview</small></div>
+        </article>
+        <article class="placement-stat">
+            <span class="placement-stat-icon violet"><i class="fas fa-briefcase"></i></span>
+            <div><p>Open roles</p><strong>{{ total_jobs }}</strong><small>active job listings</small></div>
+        </article>
+    </section>
+
+    <section class="dashboard-primary-grid">
+        <article class="dashboard-panel profile-progress-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="panel-kicker">PROFILE</span>
+                    <h2>Profile completion</h2>
+                </div>
+                <a class="subtle-link" href="{% url 'profile_settings' %}">Edit profile <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="completion-overview">
+                <div class="completion-ring" style="--completion: {{ profile_completion }}%;" role="img" aria-label="Profile {{ profile_completion }} percent complete">
+                    <div class="completion-ring-inner"><strong>{{ profile_completion }}%</strong><span>complete</span></div>
+                </div>
+                <div class="completion-copy">
+                    {% if profile_missing_fields %}
+                    <h3>Make your profile stand out</h3>
+                    <p>Complete a few more details to keep your placement profile ready.</p>
+                    <div class="missing-field-list">
+                        {% for field in profile_missing_fields|slice:":3" %}
+                        <span><i class="fas fa-circle"></i>{{ field|title }}</span>
                         {% endfor %}
-                    </tbody>
-                </table>
-                {% else %}
-                <p class="empty-state">No resumes uploaded yet. <a href="{% url 'upload_resume' %}">Upload your first resume</a></p>
+                        {% if profile_missing_fields|length > 3 %}
+                        <span class="more-fields">+{{ profile_missing_fields|length|add:"-3" }} more</span>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <h3>Your profile is up to date</h3>
+                    <p>Your contact, education, and professional details are filled in.</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="completion-track" role="progressbar" aria-label="Profile completion" aria-valuenow="{{ profile_completion }}" aria-valuemin="0" aria-valuemax="100">
+                <span style="width: {{ profile_completion }}%;"></span>
+            </div>
+        </article>
+
+        <article class="dashboard-panel resume-summary-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="panel-kicker">RESUME</span>
+                    <h2>Latest analysis</h2>
+                </div>
+                {% if latest_resume %}
+                <a class="subtle-link" href="{% url 'analyze_resume' latest_resume.id %}">Open analysis <i class="fas fa-arrow-right"></i></a>
                 {% endif %}
             </div>
-        </div>
-
-        <div class="dashboard-section">
-            <h2>Recent Applications</h2>
-            <div class="card">
-                {% if applications %}
-                <div class="application-list">
-                    {% for app in applications %}
-                    <div class="application-item">
-                        <div class="app-info">
-                            <h4>{{ app.job.title }}</h4>
-                            <p>{{ app.job.company }} • {{ app.applied_at|date:"M d" }}</p>
-                        </div>
-                        <span class="status-badge status-{{ app.status }}">{{ app.get_status_display }}</span>
+            {% if latest_resume %}
+            <div class="resume-summary-content">
+                <div class="ats-score">
+                    {% if latest_resume.ats_score %}
+                    <strong>{{ latest_resume.ats_score }}<span>%</span></strong>
+                    <span>Saved ATS score</span>
+                    {% else %}
+                    <strong class="score-pending"><i class="fas fa-hourglass-half"></i></strong>
+                    <span>Analysis pending</span>
+                    {% endif %}
+                </div>
+                <div class="resume-summary-details">
+                    <p class="resume-upload-date"><i class="far fa-clock"></i> Uploaded {{ latest_resume.uploaded_at|date:"M d, Y" }}</p>
+                    {% if latest_resume_skills %}
+                    <p class="resume-skills-label">Skills detected in this resume</p>
+                    <div class="resume-skill-chips">
+                        {% for skill in latest_resume_skills|slice:":5" %}
+                        <span>{{ skill }}</span>
+                        {% endfor %}
+                        {% if latest_resume_skills|length > 5 %}<span>+{{ latest_resume_skills|length|add:"-5" }}</span>{% endif %}
                     </div>
+                    {% else %}
+                    <p class="resume-no-skills">No extracted skills are saved for this resume yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% if advanced_analysis.improvements %}
+            <div class="resume-content-checks">
+                <p>Content checks based on your resume</p>
+                <ul>
+                    {% for suggestion in advanced_analysis.improvements %}
+                    <li>{{ suggestion }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="panel-empty-state">
+                <span class="empty-state-icon"><i class="far fa-file-alt"></i></span>
+                <div><h3>Your resume summary will appear here</h3><p>Upload a resume to view its saved analysis and detected skills.</p></div>
+                <a href="{% url 'upload_resume' %}" class="btn btn-primary btn-small">Upload resume</a>
+            </div>
+            {% endif %}
+        </article>
+    </section>
+
+    <section class="dashboard-secondary-grid">
+        <article class="dashboard-panel application-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="panel-kicker">JOB SEARCH</span>
+                    <h2>Application progress</h2>
+                </div>
+                <a class="subtle-link" href="{% url 'application_tracker' %}">View tracker <i class="fas fa-arrow-right"></i></a>
+            </div>
+            {% if application_total %}
+            <div class="application-chart" role="img" aria-label="Application status breakdown">
+                {% for item in application_status_summary %}
+                {% if item.count %}
+                <div class="application-chart-row">
+                    <div class="application-chart-label"><span class="status-dot status-dot-{{ item.key }}"></span>{{ item.label }}<strong>{{ item.count }}</strong></div>
+                    <div class="application-chart-track"><span class="status-fill status-fill-{{ item.key }}" style="width: {{ item.percentage }}%;"></span></div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="application-empty">
+                <span class="empty-state-icon"><i class="fas fa-chart-bar"></i></span>
+                <div><h3>Your application activity starts here</h3><p>Once you apply to roles, their real status breakdown will show here.</p></div>
+                <a href="{% url 'job_listings' %}" class="subtle-link">Browse open jobs <i class="fas fa-arrow-right"></i></a>
+            </div>
+            {% endif %}
+            <div class="recent-applications">
+                <h3>Recent applications</h3>
+                {% if applications %}
+                <div class="recent-application-list">
+                    {% for app in applications %}
+                    <a class="recent-application" href="{% url 'application_tracker' %}">
+                        <span class="company-mark">{{ app.job.company|first|upper }}</span>
+                        <span class="recent-application-info"><strong>{{ app.job.title }}</strong><small>{{ app.job.company }} · {{ app.applied_at|date:"M d" }}</small></span>
+                        <span class="status-badge status-{{ app.status }}">{{ app.get_status_display }}</span>
+                    </a>
                     {% endfor %}
                 </div>
                 {% else %}
-                <p class="empty-state">No applications yet. <a href="{% url 'job_listings' %}">Browse jobs</a></p>
+                <p class="muted-note">No applications have been submitted yet.</p>
                 {% endif %}
             </div>
-        </div>
-    </div>
+        </article>
 
-    <div class="quick-actions">
-        <h2>Quick Actions</h2>
-        <div class="action-grid">
-            <a href="{% url 'upload_resume' %}" class="action-card">
-                <i class="fas fa-upload"></i>
-                <h3>Upload Resume</h3>
-                <p>Get AI-powered analysis</p>
-            </a>
-            <a href="{% url 'job_listings' %}" class="action-card">
-                <i class="fas fa-search"></i>
-                <h3>Find Jobs</h3>
-                <p>Browse available positions</p>
-            </a>
-            <a href="{% url 'ai_job_match' %}" class="action-card">
-                <i class="fas fa-robot"></i>
-                <h3>AI Match</h3>
-                <p>Get personalized recommendations</p>
-            </a>
+        <article class="dashboard-panel recommendations-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="panel-kicker">YOUR NEXT STEPS</span>
+                    <h2>Recommended actions</h2>
+                </div>
+            </div>
+            {% if recommendations %}
+            <div class="recommendation-list">
+                {% for recommendation in recommendations %}
+                <div class="recommendation-item">
+                    <span class="recommendation-icon"><i class="fas {{ recommendation.icon }}"></i></span>
+                    <div class="recommendation-copy"><h3>{{ recommendation.title }}</h3><p>{{ recommendation.detail }}</p></div>
+                    {% if recommendation.url_args %}
+                    <a href="{% url recommendation.url_name recommendation.url_args.0 %}" aria-label="{{ recommendation.action }}"><i class="fas fa-arrow-up-right-from-square"></i></a>
+                    {% else %}
+                    <a href="{% url recommendation.url_name %}" aria-label="{{ recommendation.action }}"><i class="fas fa-arrow-up-right-from-square"></i></a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="application-empty"><span class="empty-state-icon"><i class="fas fa-check"></i></span><div><h3>You are in a good place</h3><p>Check back as your profile and application activity changes.</p></div></div>
+            {% endif %}
+        </article>
+    </section>
+
+    <section class="preparation-section">
+        <div class="section-heading">
+            <div><span class="panel-kicker">BUILD YOUR EDGE</span><h2>Preparation toolkit</h2></div>
+            <p>Focused practice to get ready for your next opportunity.</p>
         </div>
-    </div>
-</div>
+        <div class="preparation-grid">
+            <article class="preparation-card">
+                <span class="preparation-icon violet"><i class="fas fa-microphone-lines"></i></span>
+                <div class="preparation-interview-copy">
+                    <div class="preparation-title"><h3>AI mock interview</h3><span class="active-module-badge">Available</span></div>
+                    <p>Practice role-specific questions and review your saved interview reports.</p>
+                    <a class="preparation-start-link" href="{% url 'mock_interview_setup' %}">Start an interview <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </article>
+            <article class="preparation-card">
+                <span class="preparation-icon blue"><i class="fas fa-brain"></i></span>
+                <div class="preparation-interview-copy">
+                    <div class="preparation-title"><h3>Aptitude practice</h3><span class="active-module-badge">Available</span></div>
+                    <p>{{ aptitude_attempt_count }} saved attempt{{ aptitude_attempt_count|pluralize }} · {{ aptitude_completed_count }} completed{% if aptitude_average_score != None %} · {{ aptitude_average_score|floatformat:0 }}% average score{% endif %}</p>
+                    <a class="preparation-start-link" href="{% url 'aptitude_home' %}">Practice aptitude <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </article>
+            <article class="preparation-card">
+                <span class="preparation-icon cyan"><i class="fas fa-code"></i></span>
+                <div class="preparation-interview-copy">
+                    <div class="preparation-title"><h3>Technical preparation</h3><span class="active-module-badge">Available</span></div>
+                    <p>Structured programming courses, coding practice, and an AI teacher when configured.</p>
+                    <a class="preparation-start-link" href="{% url 'technical_dashboard' %}">Explore courses <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="dashboard-panel dashboard-interview-history">
+        <div class="panel-heading">
+            <div><span class="panel-kicker">INTERVIEW PRACTICE</span><h2>Mock interview history</h2></div>
+            <a class="subtle-link" href="{% url 'mock_interview_history' %}">View all <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <p class="interview-history-count">{{ mock_interview_count }} saved interview{{ mock_interview_count|pluralize }} · Scores appear only for completed sessions.</p>
+        {% if recent_mock_interviews %}
+        <div class="dashboard-interview-list">
+            {% for interview in recent_mock_interviews %}
+            <article class="dashboard-interview-item">
+                <span class="preparation-icon violet"><i class="fas fa-comments"></i></span>
+                <div class="dashboard-interview-info">
+                    <h3>{{ interview.target_role }}</h3>
+                    <p>{{ interview.get_difficulty_display }} · {{ interview.question_count }} questions · {{ interview.created_at|date:"M d, Y" }}</p>
+                </div>
+                {% if interview.status == 'completed' %}
+                <span class="dashboard-interview-score">{% if interview.score != None %}{{ interview.score }}/100{% else %}No answers scored{% endif %}</span>
+                <a class="subtle-link" href="{% url 'mock_interview_report' interview.id %}">Report <i class="fas fa-arrow-right"></i></a>
+                {% else %}
+                <span class="dashboard-interview-status">In progress</span>
+                <a class="subtle-link" href="{% url 'mock_interview_history' %}">Continue <i class="fas fa-arrow-right"></i></a>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="dashboard-interview-empty">
+            <span class="empty-state-icon"><i class="far fa-comments"></i></span>
+            <p>No mock interviews yet. Start a session to see your history here.</p>
+            <a class="subtle-link" href="{% url 'mock_interview_setup' %}">Set up an interview <i class="fas fa-arrow-right"></i></a>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="dashboard-secondary-grid dashboard-bottom-grid">
+        <article class="dashboard-panel learning-panel">
+            <div class="panel-heading">
+                <div><span class="panel-kicker">CONSISTENCY</span><h2>Weekly learning activity</h2></div>
+                <span class="coming-soon-badge">Tracking coming soon</span>
+            </div>
+            <div class="learning-empty-state">
+                <div class="learning-empty-visual"><span><i class="fas fa-chart-line"></i></span></div>
+                <div><h3>Your learning activity will appear here</h3><p>Study sessions and weekly progress are not tracked yet, so there is no activity chart to display.</p></div>
+            </div>
+        </article>
+
+        <article class="dashboard-panel trending-panel">
+            <div class="panel-heading">
+                <div><span class="panel-kicker">MARKET SIGNALS</span><h2>Trending skills</h2></div>
+                <a class="subtle-link" href="{% url 'job_listings' %}">Explore roles <i class="fas fa-arrow-right"></i></a>
+            </div>
+            {% if trending_skills %}
+            <p class="panel-description">Skills mentioned across active job listings.</p>
+            <div class="trending-skill-list">
+                {% for skill in trending_skills %}
+                <span>{{ skill }}</span>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="muted-note">There are no active job listings to summarize right now.</p>
+            {% endif %}
+        </article>
+    </section>
+
+    <section class="quick-actions-section">
+        <div class="section-heading"><div><span class="panel-kicker">SHORTCUTS</span><h2>Quick actions</h2></div></div>
+        <div class="quick-action-grid">
+            <a href="{% url 'upload_resume' %}" class="quick-action-card"><span class="quick-action-icon violet"><i class="fas fa-cloud-arrow-up"></i></span><span><strong>Upload resume</strong><small>Update your resume analysis</small></span><i class="fas fa-arrow-right"></i></a>
+            <a href="{% url 'job_listings' %}" class="quick-action-card"><span class="quick-action-icon blue"><i class="fas fa-magnifying-glass"></i></span><span><strong>Find opportunities</strong><small>Browse active job listings</small></span><i class="fas fa-arrow-right"></i></a>
+            <a href="{% url 'ai_job_match' %}" class="quick-action-card"><span class="quick-action-icon cyan"><i class="fas fa-wand-magic-sparkles"></i></span><span><strong>Explore job matches</strong><small>Open the existing match feature</small></span><i class="fas fa-arrow-right"></i></a>
+            <a href="{% url 'profile_settings' %}" class="quick-action-card"><span class="quick-action-icon violet"><i class="fas fa-user-gear"></i></span><span><strong>Update profile</strong><small>Keep your details current</small></span><i class="fas fa-arrow-right"></i></a>
+        </div>
+    </section>
+</main>
 {% endblock %}

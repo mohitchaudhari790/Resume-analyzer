@@ -1,25 +1,40 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{{ user.appearance_preference.theme|default:'midnight-blue' }}" data-custom-color="{{ user.appearance_preference.custom_color|default:'' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}AI Resume Portal{% endblock %}</title>
+    <title>{% block title %}CAREER AI - Your Personal AI Placement Coach{% endblock %}</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/legacy-pages.css' %}">
+    {% if user.is_authenticated %}<link rel="stylesheet" href="{% static 'css/global-voice.css' %}">{% endif %}
+    {% block extra_css %}{% endblock %}
+    <meta name="theme-color" content="#090d1f">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
     {% if user.is_authenticated %}
+    <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <i class="fas fa-bars"></i>
+    </button>
+    <button class="sidebar-overlay" type="button" aria-label="Close navigation"></button>
+    {% endif %}
+    {% if user.is_authenticated %}
     <div class="sidebar">
         <div class="logo">
-            <i class="fas fa-briefcase"></i>
-            <h2>AI Resume Portal</h2>
+            <div class="brand-mark"><i class="fas fa-rocket"></i></div>
+            <div class="brand-copy">
+                <h2>CAREER AI</h2>
+                <p>Your Personal AI Placement Coach</p>
+            </div>
         </div>
-        <nav class="nav-menu">
+        <nav class="nav-menu" aria-label="Primary navigation">
+            <span class="nav-group-title">Workspace</span>
             <a href="{% url 'dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
                 <i class="fas fa-home"></i>
                 <span>Dashboard</span>
             </a>
+            <span class="nav-group-title">Career tools</span>
             <a href="{% url 'upload_resume' %}" class="nav-item {% if request.resolver_match.url_name == 'upload_resume' %}active{% endif %}">
                 <i class="fas fa-upload"></i>
                 <span>Upload Resume</span>
@@ -40,6 +55,48 @@
                 <i class="fas fa-robot"></i>
                 <span>AI Job Match</span>
             </a>
+            <span class="nav-group-title">Preparation lab</span>
+            <a href="{% url 'mock_interview_history' %}" class="nav-item {% if request.resolver_match.url_name == 'mock_interview_history' or request.resolver_match.url_name == 'mock_interview_setup' or request.resolver_match.url_name == 'mock_interview_question' or request.resolver_match.url_name == 'mock_interview_report' %}active{% endif %}">
+                <i class="fas fa-comments"></i>
+                <span>Mock Interviews</span>
+            </a>
+            <a href="{% url 'aptitude_home' %}" class="nav-item {% if request.resolver_match.url_name|slice:':8' == 'aptitude' %}active{% endif %}">
+                <i class="fas fa-brain"></i>
+                <span>Aptitude Prep</span>
+            </a>
+            <a href="{% url 'technical_dashboard' %}" class="nav-item {% if request.resolver_match.url_name|slice:':9' == 'technical' %}active{% endif %}">
+                <i class="fas fa-laptop-code"></i>
+                <span>Technical Prep</span>
+            </a>
+            <a href="{% url 'technical_voice' %}" class="nav-item {% if request.resolver_match.url_name == 'technical_voice' %}active{% endif %}">
+                <i class="fas fa-microphone-lines"></i>
+                <span>Voice Teacher</span>
+            </a>
+            <a href="{% url 'technical_compiler' %}" class="nav-item {% if request.resolver_match.url_name == 'technical_compiler' %}active{% endif %}">
+                <i class="fas fa-terminal"></i>
+                <span>Code Compiler</span>
+            </a>
+            <a href="{% url 'technical_arena' %}" class="nav-item {% if request.resolver_match.url_name == 'technical_arena' or request.resolver_match.url_name == 'technical_problem' %}active{% endif %}">
+                <i class="fas fa-code"></i>
+                <span>Coding Arena</span>
+            </a>
+            <a href="{% url 'technical_core_cs' %}" class="nav-item {% if request.resolver_match.url_name == 'technical_core_cs' or request.resolver_match.url_name == 'technical_subject' or request.resolver_match.url_name == 'technical_topic' %}active{% endif %}">
+                <i class="fas fa-microchip"></i>
+                <span>Core CS</span>
+            </a>
+            <a href="{% url 'technical_assessments' %}" class="nav-item {% if request.resolver_match.url_name == 'technical_assessments' or request.resolver_match.url_name == 'technical_assessment_start' or request.resolver_match.url_name == 'technical_assessment_question' or request.resolver_match.url_name == 'technical_assessment_result' %}active{% endif %}">
+                <i class="fas fa-file-circle-check"></i>
+                <span>Assessments</span>
+            </a>
+            <a href="{% url 'company_preparation_list' %}" class="nav-item {% if request.resolver_match.url_name == 'company_preparation_list' or request.resolver_match.url_name == 'company_preparation_detail' %}active{% endif %}">
+                <i class="fas fa-building"></i>
+                <span>Company Prep</span>
+            </a>
+            <a href="{% url 'technical_performance' %}" class="nav-item {% if request.resolver_match.url_name == 'technical_performance' %}active{% endif %}">
+                <i class="fas fa-chart-line"></i>
+                <span>Performance</span>
+            </a>
+            <span class="nav-group-title">Placement tracking</span>
             <a href="{% url 'saved_jobs' %}" class="nav-item {% if request.resolver_match.url_name == 'saved_jobs' %}active{% endif %}">
                 <i class="fas fa-bookmark"></i>
                 <span>Saved Jobs</span>
@@ -48,11 +105,17 @@
                 <i class="fas fa-tasks"></i>
                 <span>Applications</span>
             </a>
+            <span class="nav-group-title">Account</span>
             <a href="{% url 'profile_settings' %}" class="nav-item {% if request.resolver_match.url_name == 'profile_settings' %}active{% endif %}">
                 <i class="fas fa-user-cog"></i>
                 <span>Profile Settings</span>
             </a>
+            <a href="{% url 'appearance_settings' %}" class="nav-item {% if request.resolver_match.url_name == 'appearance_settings' %}active{% endif %}">
+                <i class="fas fa-palette"></i>
+                <span>Appearance</span>
+            </a>
             {% if user.is_staff %}
+            <span class="nav-group-title">Administration</span>
             <a href="{% url 'add_job' %}" class="nav-item {% if request.resolver_match.url_name == 'add_job' %}active{% endif %}">
                 <i class="fas fa-plus-circle"></i>
                 <span>Add Job</span>
@@ -69,13 +132,16 @@
     <div class="main-content {% if not user.is_authenticated %}full-width{% endif %}">
         {% if user.is_authenticated %}
         <div class="topbar">
-            <div class="search-bar">
+            <div class="search-bar" role="search">
                 <i class="fas fa-search"></i>
-                <input type="text" placeholder="Search jobs, skills...">
+                <input type="text" aria-label="Search jobs and skills" placeholder="Search jobs, skills...">
             </div>
             <div class="user-info">
-                <span>Welcome, {{ user.first_name|default:user.username }}</span>
-                <i class="fas fa-user-circle"></i>
+                <a class="theme-toggle" href="{% url 'appearance_settings' %}" aria-label="Appearance settings" title="Appearance settings">
+                    <i class="fas fa-palette" aria-hidden="true"></i>
+                </a>
+                <span class="user-greeting"><small>Signed in as</small><strong>{{ user.first_name|default:user.username }}</strong></span>
+                <span class="user-avatar" aria-hidden="true">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
             </div>
         </div>
         {% endif %}
@@ -96,7 +162,97 @@
             {% endblock %}
         </div>
     </div>
+    {% if user.is_authenticated %}
+    <aside class="global-voice" id="career-ai-voice"
+        data-dashboard-url="{% url 'dashboard' %}"
+        data-resume-url="{% url 'upload_resume' %}"
+        data-technical-url="{% url 'technical_dashboard' %}"
+        data-aptitude-url="{% url 'aptitude_home' %}"
+        data-interview-url="{% url 'mock_interview_setup' %}"
+        data-jobs-url="{% url 'job_listings' %}"
+        data-saved-resumes-url="{% url 'saved_resumes' %}"
+        data-recommended-jobs-url="{% url 'recommended_jobs' %}"
+        data-saved-jobs-url="{% url 'saved_jobs' %}"
+        data-aptitude-history-url="{% url 'aptitude_history' %}"
+        data-interview-history-url="{% url 'mock_interview_history' %}"
+        data-technical-compiler-url="{% url 'technical_compiler' %}"
+        data-technical-arena-url="{% url 'technical_arena' %}"
+        data-technical-voice-url="{% url 'technical_voice' %}"
+        data-technical-assessments-url="{% url 'technical_assessments' %}"
+        data-technical-core-url="{% url 'technical_core_cs' %}"
+        data-technical-performance-url="{% url 'technical_performance' %}"
+        data-voice-ask-url="{% url 'technical_voice' %}"
+        data-voice-transcribe-url="{% url 'technical_voice_transcribe' %}"
+        data-voice-speak-url="{% url 'technical_voice_speak' %}"
+        data-teacher-configured="{{ voice_teacher_configured|yesno:'true,false' }}"
+        data-speech-configured="{{ voice_speech_configured|yesno:'true,false' }}"
+        data-logout-url="{% url 'logout' %}">
+        {% csrf_token %}
+        <section class="global-voice-panel" id="global-voice-panel" aria-labelledby="global-voice-title" hidden>
+            <header class="global-voice-heading">
+                <div><p class="global-voice-eyebrow">CAREER AI · VOICE ASSISTANT</p><h2 id="global-voice-title">How can I help?</h2></div>
+                <button class="global-voice-close" id="global-voice-close" type="button" aria-label="Close voice assistant"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            </header>
+            <p class="global-voice-disclosure">Ask questions by voice or text, or say a navigation command. Audio is sent only after consent to your configured speech provider for transcription; AI and spoken answers require configured providers. CAREER AI does not store recordings.</p>
+            {% if not voice_teacher_configured or not voice_speech_configured %}
+            <div class="global-voice-provider-note" role="status">
+                <strong>Voice setup needed</strong>
+                {% if not voice_teacher_configured %}<span>AI replies need <code>CAREER_AI_TEACHER_API_KEY</code> and <code>CAREER_AI_TEACHER_MODEL</code> on the Django server.</span>{% endif %}
+                {% if not voice_speech_configured %}<span>Microphone transcription and spoken audio need <code>CAREER_AI_SPEECH_API_KEY</code> (or the teacher key) and provider support for transcription and TTS.</span>{% endif %}
+            </div>
+            {% endif %}
+            <div class="global-voice-orb-wrap">
+                <div class="global-voice-orb" id="global-voice-orb" data-state="idle" role="img" aria-label="Assistant idle">
+                    <span class="global-voice-orb-core"><i class="fas fa-waveform-lines" aria-hidden="true"></i></span>
+                    <span class="global-voice-orb-ring global-voice-orb-ring-one"></span>
+                    <span class="global-voice-orb-ring global-voice-orb-ring-two"></span>
+                </div>
+                <span class="global-voice-orb-caption" id="global-voice-orb-caption">Ready when you are</span>
+                <canvas class="global-voice-waveform" id="global-voice-waveform" width="360" height="48" aria-hidden="true"></canvas>
+            </div>
+            <label class="global-voice-label" for="global-voice-language">Conversation language</label>
+            <select id="global-voice-language" class="global-voice-select">
+                <option value="en">English</option>
+                <option value="hi">Hindi</option>
+                <option value="hinglish">Hinglish</option>
+                <option value="mr">Marathi</option>
+            </select>
+            <label class="global-voice-consent"><input id="global-voice-consent" type="checkbox"> I consent to sending this microphone recording to the configured speech-to-text provider. Recordings are not stored by CAREER AI.</label>
+            <div class="global-voice-controls">
+                <button class="global-voice-action is-primary" id="global-voice-start" type="button"><i class="fas fa-microphone" aria-hidden="true"></i> Ask by voice</button>
+                <button class="global-voice-action" id="global-voice-stop-recording" type="button" disabled><i class="fas fa-stop" aria-hidden="true"></i> Stop recording</button>
+            </div>
+            <p class="global-voice-status" id="global-voice-status" role="status" aria-live="polite">Ready · microphone idle</p>
+            <div class="global-voice-transcript" id="global-voice-transcript" aria-live="polite" hidden>
+                <span>Recognized</span><p id="global-voice-transcript-text"></p>
+            </div>
+            <div class="global-voice-conversation" id="global-voice-conversation" role="log" aria-live="polite" aria-relevant="additions"></div>
+            <div class="global-voice-speech-controls" aria-label="Spoken response controls">
+                <button class="global-voice-action" id="global-voice-pause" type="button" disabled><i class="fas fa-play" aria-hidden="true"></i> Play</button>
+                <button class="global-voice-action" id="global-voice-replay" type="button" disabled><i class="fas fa-rotate-right" aria-hidden="true"></i> Replay</button>
+                <button class="global-voice-action" id="global-voice-mute" type="button" aria-pressed="false" disabled><i class="fas fa-volume-xmark" aria-hidden="true"></i> Mute</button>
+                <button class="global-voice-action" id="global-voice-stop-speech" type="button" disabled><i class="fas fa-stop" aria-hidden="true"></i> Interrupt</button>
+            </div>
+            <form class="global-voice-text-form" id="global-voice-text-form">
+                <label class="global-voice-label" for="global-voice-command">Ask by text or type a command</label>
+                <div><input id="global-voice-command" type="text" maxlength="4000" placeholder="Ask a question or say “Open Aptitude”" autocomplete="off"><button type="submit" aria-label="Send message"><i class="fas fa-arrow-right" aria-hidden="true"></i></button></div>
+            </form>
+            <div class="global-voice-confirm" id="global-voice-confirm" role="alertdialog" aria-labelledby="global-voice-confirm-title" aria-describedby="global-voice-confirm-message" aria-modal="false" hidden>
+                <h3 id="global-voice-confirm-title">Confirm this action</h3>
+                <p id="global-voice-confirm-message"></p>
+                <div><button class="global-voice-action is-primary" id="global-voice-confirm-yes" type="button">Confirm</button><button class="global-voice-action" id="global-voice-confirm-no" type="button">Cancel</button></div>
+            </div>
+            <p class="global-voice-error" id="global-voice-error" role="alert" hidden></p>
+            <p class="global-voice-hint">Try “Open Dashboard”, “Open Resume Analyzer”, “Open Technical Preparation”, “Open Aptitude”, “Open Mock Interview”, or “Open Jobs”. Ask other questions to the configured AI teacher.</p>
+            <a class="global-voice-teacher-link" href="{% url 'technical_voice' %}">Open full voice-teacher conversation history</a>
+        </section>
+        <button class="global-voice-toggle" id="global-voice-toggle" type="button" aria-label="Open voice assistant" aria-controls="global-voice-panel" aria-expanded="false">
+            <i class="fas fa-microphone" aria-hidden="true"></i><span>Voice</span>
+        </button>
+    </aside>
+    {% endif %}
 
     <script src="{% static 'js/script.js' %}"></script>
+    {% if user.is_authenticated %}<script src="{% static 'js/global_voice.js' %}" defer></script>{% endif %}
 </body>
 </html>

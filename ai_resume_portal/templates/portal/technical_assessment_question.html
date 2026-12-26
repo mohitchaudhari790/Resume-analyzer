@@ -1,0 +1,52 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}Question {{ answer.order }} | Assessment | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}">{% endblock %}
+{% block content %}
+<main class="technical-page part3-page part3-test-page">
+    <header class="part3-test-top"><div><p class="tech-eyebrow">ASSESSMENT · {{ attempt.scope_title }}</p><h1>Question {{ answer.order }} <small>of {{ attempt.question_count }}</small></h1></div>
+        {% if attempt.timed %}<div class="part3-timer" id="assessment-timer" data-seconds="{{ seconds_remaining }}" role="timer" aria-live="off"><i class="fas fa-stopwatch"></i> <span>{{ seconds_remaining }}</span></div>{% else %}<span class="part3-untimed">Untimed</span>{% endif %}
+    </header>
+    <div class="tech-progress-track part3-test-progress" role="progressbar" aria-label="Assessment progress" aria-valuenow="{{ answer.order }}" aria-valuemin="0" aria-valuemax="{{ attempt.question_count }}"><span style="width:{% widthratio answer.order attempt.question_count 100 %}%"></span></div>
+    <div class="part3-test-layout">
+        <section class="tech-panel part3-active-question">
+            {% if error %}<p class="tech-form-errors" role="alert">{{ error }}</p>{% endif %}
+            <p class="tech-eyebrow">{{ answer.topic_title }} · {{ answer.get_difficulty_display }}</p><h2>{{ answer.prompt }}</h2>
+            <form method="post" id="assessment-question-form">{% csrf_token %}
+                <input type="hidden" name="action" value="save" id="assessment-default-action">
+                <fieldset class="part3-option-list"><legend>Select one answer</legend>
+                    {% for option in answer.options %}<label class="tech-quiz-option"><input type="radio" name="selected_option" value="{{ forloop.counter0 }}" {% if answer.selected_option == forloop.counter0 %}checked{% endif %}><span>{{ option }}</span></label>{% endfor %}
+                </fieldset>
+                <label class="part3-check-label part3-review-check"><input type="checkbox" name="marked_for_review" {% if answer.marked_for_review %}checked{% endif %}> Mark for review</label>
+                <div class="part3-question-actions"><button class="tech-button tech-button-glass" type="submit" name="action" value="previous" {% if answer.order == 1 %}disabled{% endif %}><i class="fas fa-arrow-left"></i> Previous</button><button class="tech-button tech-button-glass" type="submit" name="action" value="save">Save answer</button>{% if answer.order < attempt.question_count %}<button class="tech-button tech-button-primary" type="submit" name="action" value="next">Next <i class="fas fa-arrow-right"></i></button>{% else %}<button class="tech-button tech-button-primary" type="submit" name="action" value="finish">Submit assessment</button>{% endif %}</div>
+            </form>
+        </section>
+        <aside class="tech-panel part3-question-nav"><p class="tech-eyebrow">QUESTION NAVIGATION</p><h2>Jump to question</h2><div class="part3-question-grid">{% for item in navigation %}<button type="submit" form="assessment-question-form" name="action" value="jump:{{ item.order }}" class="{% if item.order == answer.order %}is-current{% endif %} {% if item.selected_option != None %}is-answered{% endif %} {% if item.marked_for_review %}is-marked{% endif %}" aria-label="Question {{ item.order }}{% if item.marked_for_review %}, marked for review{% endif %}">{{ item.order }}</button>{% endfor %}</div><p class="tech-code-caption">Filled: answered · Violet dot: review</p><button class="tech-button tech-button-glass part3-finish-button" type="submit" form="assessment-question-form" name="action" value="finish">Finish assessment</button></aside>
+    </div>
+</main>
+{% if attempt.timed %}<script>
+(() => {
+    const timer = document.getElementById('assessment-timer');
+    const output = timer.querySelector('span');
+    const form = document.getElementById('assessment-question-form');
+    let remaining = Number(timer.dataset.seconds);
+    const format = seconds => {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    };
+    const tick = () => {
+        output.textContent = format(Math.max(0, remaining));
+        if (remaining <= 0) {
+            document.getElementById('assessment-default-action').value = 'finish';
+            form.requestSubmit();
+            return;
+        }
+        remaining -= 1;
+        window.setTimeout(tick, 1000);
+    };
+    output.textContent = format(remaining);
+    window.setTimeout(tick, 1000);
+})();
+</script>{% endif %}
+{% endblock %}

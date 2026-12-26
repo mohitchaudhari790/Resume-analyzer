@@ -1,0 +1,58 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}AI Programming Teacher | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}">{% endblock %}
+
+{% block content %}
+<main class="technical-page tech-teacher-page">
+    <nav class="tech-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'technical_dashboard' %}">Technical Prep</a><i class="fas fa-chevron-right"></i><span>AI Programming Teacher</span></nav>
+    <header class="tech-section-heading tech-teacher-heading">
+        <div><p class="tech-eyebrow">COURSE-AWARE · MULTILINGUAL</p><h1>Ask. Understand. Build.</h1><p>Get step-by-step programming explanations in English, Hindi, Hinglish, or Marathi.</p></div>
+        <a class="tech-button tech-button-glass" href="{% url 'technical_conversations' %}"><i class="fas fa-clock-rotate-left"></i> Saved conversations</a>
+    </header>
+    {% if not teacher_configured %}
+    <section class="tech-setup-note">
+        <span class="tech-setup-icon"><i class="fas fa-plug-circle-exclamation"></i></span>
+        <div><h2>AI provider configuration required</h2><p>No AI response is generated until a provider is configured. Set <code>CAREER_AI_TEACHER_API_KEY</code> and <code>CAREER_AI_TEACHER_MODEL</code> in the server environment. Optionally set <code>CAREER_AI_TEACHER_BASE_URL</code> to a trusted OpenAI-compatible API base URL. Restart Django after setting environment variables. Never put API keys in browser code or templates.</p></div>
+    </section>
+    {% endif %}
+    {% if form.non_field_errors %}<div class="tech-form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="tech-chat-layout">
+        <section class="tech-panel tech-chat-panel" aria-label="Teacher conversation">
+            {% if conversation and conversation.messages %}
+            <div class="tech-chat-thread">
+                {% for message in conversation.messages %}
+                <article class="tech-chat-message {% if message.role == 'assistant' %}is-assistant{% else %}is-student{% endif %}">
+                    <span class="tech-chat-avatar">{% if message.role == 'assistant' %}<i class="fas fa-wand-magic-sparkles"></i>{% else %}<i class="fas fa-user"></i>{% endif %}</span>
+                    <div><small>{% if message.role == 'assistant' %}CAREER AI TEACHER{% else %}YOU{% endif %}</small><p>{{ message.content|linebreaksbr }}</p></div>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="tech-chat-welcome"><span class="tech-chat-avatar"><i class="fas fa-wand-magic-sparkles"></i></span><p class="tech-eyebrow">YOUR PROGRAMMING STUDY PARTNER</p><h2>What are you working through?</h2><p>Ask about a concept, paste an error, request a line-by-line explanation, or ask for a practice question. Replies come from your configured AI provider.</p></div>
+            {% endif %}
+            <form method="post" class="tech-chat-form">
+                {% csrf_token %}
+                {% if conversation %}
+                <input type="hidden" name="course" value="{{ conversation.course_slug }}">
+                {% else %}
+                <label for="{{ form.course.id_for_label }}">Course</label>
+                {{ form.course }}
+                {% endif %}
+                {% if form.course.errors %}<p class="tech-form-error">{{ form.course.errors }}</p>{% endif %}
+                <div class="tech-chat-context-fields">
+                    <div><label for="{{ form.topic.id_for_label }}">Current topic (optional)</label>{{ form.topic }}{% if form.topic.errors %}<p class="tech-form-error">{{ form.topic.errors }}</p>{% endif %}</div>
+                    <div><label for="{{ form.language.id_for_label }}">Reply language</label>{{ form.language }}{% if form.language.errors %}<p class="tech-form-error">{{ form.language.errors }}</p>{% endif %}</div>
+                </div>
+                <label for="{{ form.message.id_for_label }}">Your question</label>
+                {{ form.message }}{% if form.message.errors %}<p class="tech-form-error">{{ form.message.errors }}</p>{% endif %}
+                <div class="tech-chat-submit-row"><small>Your question and course context are sent to the configured AI provider. Do not include passwords, API keys, or private personal information.</small><button class="tech-button tech-button-primary" type="submit" {% if not teacher_configured %}title="Configure the AI provider to enable responses"{% endif %}>Send question <i class="fas fa-paper-plane"></i></button></div>
+            </form>
+        </section>
+        <aside class="tech-chat-aside">
+            <section class="tech-panel tech-aside-panel"><p class="tech-eyebrow">SUPPORTED LANGUAGES</p><h2>Learn in your voice</h2><ul class="tech-language-list"><li>English</li><li>हिन्दी · Hindi</li><li>Hinglish</li><li>मराठी · Marathi</li></ul></section>
+            <section class="tech-panel tech-aside-panel"><p class="tech-eyebrow">GOOD QUESTIONS INCLUDE</p><h2>Share useful context</h2><p>Include a short code sample, the exact error text, what you expected, and what happened. Remove credentials and private data first.</p><a class="tech-text-link" href="{% url 'technical_dashboard' %}">Browse programming courses <i class="fas fa-arrow-right"></i></a></section>
+        </aside>
+    </div>
+</main>
+{% endblock %}

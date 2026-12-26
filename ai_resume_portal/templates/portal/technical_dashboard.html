@@ -1,0 +1,105 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}Technical Preparation | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}">{% endblock %}
+
+{% block content %}
+<main class="technical-page">
+    <header class="tech-hero">
+        <div class="tech-hero-copy">
+            <p class="tech-eyebrow">CAREER AI · LEARNING STUDIO</p>
+            <h1>Build skills that <span>ship.</span></h1>
+            <p>Structured programming paths from first principles through advanced concepts, projects, and interview practice.</p>
+            <div class="tech-hero-actions">
+                <a class="tech-button tech-button-primary" href="#course-catalog"><i class="fas fa-play"></i> Explore courses</a>
+                <a class="tech-button tech-button-glass" href="{% url 'technical_teacher' %}"><i class="fas fa-wand-magic-sparkles"></i> Ask the AI teacher</a>
+            </div>
+        </div>
+        <div class="tech-hero-progress">
+            <span class="tech-eyebrow">YOUR LEARNING PATH</span>
+            <div class="tech-progress-number">{{ overall_progress }}<small>%</small></div>
+            <div class="tech-progress-track" role="progressbar" aria-label="Overall course progress" aria-valuenow="{{ overall_progress }}" aria-valuemin="0" aria-valuemax="100">
+                <span style="width: {{ overall_progress }}%"></span>
+            </div>
+            <p>{{ completed_lessons }} of {{ total_lessons }} lessons completed</p>
+        </div>
+    </header>
+
+    <section class="tech-quick-grid" aria-label="Learning tools">
+        <a class="tech-quick-card" href="#course-catalog"><span class="tech-quick-icon purple"><i class="fas fa-book-open"></i></span><span><strong>11 learning paths</strong><small>Beginner to advanced</small></span><i class="fas fa-arrow-right"></i></a>
+        <a class="tech-quick-card" href="{% url 'technical_teacher' %}"><span class="tech-quick-icon blue"><i class="fas fa-comment-dots"></i></span><span><strong>AI programming teacher</strong><small>{% if teacher_configured %}Provider configured{% else %}Configuration required{% endif %}</small></span><i class="fas fa-arrow-right"></i></a>
+        <a class="tech-quick-card" href="{% url 'technical_compiler' %}"><span class="tech-quick-icon cyan"><i class="fas fa-terminal"></i></span><span><strong>Code playground</strong><small>{% if compiler_configured %}Execution provider configured{% else %}Provider setup required{% endif %}</small></span><i class="fas fa-arrow-right"></i></a>
+        <a class="tech-quick-card" href="{% url 'technical_voice' %}"><span class="tech-quick-icon purple"><i class="fas fa-microphone-lines"></i></span><span><strong>Live AI voice teacher</strong><small>{% if voice_configured %}Voice providers configured{% else %}Provider setup required{% endif %}</small></span><i class="fas fa-arrow-right"></i></a>
+        <a class="tech-quick-card" href="{% url 'technical_arena' %}"><span class="tech-quick-icon blue"><i class="fas fa-code"></i></span><span><strong>Coding practice arena</strong><small>{{ problem_count }} curated problems · public tests only</small></span><i class="fas fa-arrow-right"></i></a>
+        <a class="tech-quick-card" href="{% url 'technical_core_cs' %}"><span class="tech-quick-icon cyan"><i class="fas fa-microchip"></i></span><span><strong>Core CS foundations</strong><small>7 subjects · interview preparation</small></span><i class="fas fa-arrow-right"></i></a>
+        <a class="tech-quick-card" href="{% url 'technical_assessments' %}"><span class="tech-quick-icon purple"><i class="fas fa-file-circle-check"></i></span><span><strong>Technical assessments</strong><small>Timed or untimed · private results</small></span><i class="fas fa-arrow-right"></i></a>
+        <a class="tech-quick-card" href="{% url 'company_preparation_list' %}"><span class="tech-quick-icon blue"><i class="fas fa-building"></i></span><span><strong>Company preparation</strong><small>Editable company roadmaps</small></span><i class="fas fa-arrow-right"></i></a>
+        <a class="tech-quick-card" href="{% url 'technical_performance' %}"><span class="tech-quick-icon cyan"><i class="fas fa-chart-line"></i></span><span><strong>Technical performance</strong><small>Actual saved activity and scores</small></span><i class="fas fa-arrow-right"></i></a>
+    </section>
+
+    {% if not teacher_configured or not compiler_configured %}
+    <section class="tech-setup-note" aria-label="Provider configuration">
+        <span class="tech-setup-icon"><i class="fas fa-circle-info"></i></span>
+        <div>
+            <h2>Connect your learning tools</h2>
+            <p>Course lessons and quizzes work now. AI chat and online execution are only available when their trusted providers are configured; this platform does not substitute generated or simulated answers.</p>
+            {% if not teacher_configured %}<p><strong>AI teacher:</strong> configure <code>CAREER_AI_TEACHER_API_KEY</code> and <code>CAREER_AI_TEACHER_MODEL</code>. Optionally set <code>CAREER_AI_TEACHER_BASE_URL</code> for an OpenAI-compatible provider.</p>{% endif %}
+            {% if not compiler_configured %}<p><strong>Code execution:</strong> configure <code>CAREER_AI_COMPILER_URL</code> with a trusted Judge0-compatible service and optionally <code>CAREER_AI_COMPILER_API_KEY</code>. Submitted source and input are sent to that provider only after the learner consents.</p>{% endif %}
+            <p>Keep credentials in server environment variables; never place them in templates or browser code.</p>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="tech-section" id="course-catalog">
+        <div class="tech-section-heading">
+            <div><p class="tech-eyebrow">PICK A PATH</p><h2>Programming courses</h2></div>
+            <p>Each path includes fundamentals, hands-on practice, advanced concepts, and interview preparation.</p>
+        </div>
+        <div class="tech-course-grid">
+            {% for course in courses %}
+            <article class="tech-course-card">
+                <div class="tech-course-top">
+                    <span class="tech-course-mark mark-{{ course.slug }}">{{ course.title|slice:":2"|upper }}</span>
+                    <span class="tech-course-level">10 lessons · 3 levels</span>
+                </div>
+                <h3>{{ course.title }}</h3>
+                <p>{{ course.summary }}</p>
+                <div class="tech-course-progress">
+                    <div><span>Progress</span><strong>{{ course.completed_count }}/{{ course.lesson_count }}</strong></div>
+                    <div class="tech-progress-track" role="progressbar" aria-label="{{ course.title }} course progress" aria-valuenow="{{ course.progress_percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ course.progress_percent }}%"></span></div>
+                </div>
+                <a class="tech-course-link" href="{% url 'technical_course' course.slug %}">View learning path <i class="fas fa-arrow-right"></i></a>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="tech-bottom-grid">
+        <article class="tech-panel">
+            <div class="tech-section-heading"><div><p class="tech-eyebrow">LEARN BY BUILDING</p><h2>Practice loop</h2></div></div>
+            <div class="tech-practice-steps">
+                <div><span>01</span><section><h3>Study a lesson</h3><p>Clear explanations, syntax references, and a practical code example.</p></section></div>
+                <div><span>02</span><section><h3>Try the exercise</h3><p>Use the playground when a trusted execution provider is connected.</p></section></div>
+                <div><span>03</span><section><h3>Check understanding</h3><p>Take the lesson quiz and track completed topics in your course.</p></section></div>
+            </div>
+        </article>
+        <article class="tech-panel tech-recent-panel">
+            <div class="tech-section-heading"><div><p class="tech-eyebrow">YOUR AI SESSIONS</p><h2>Recent teacher chats</h2></div><a class="tech-text-link" href="{% url 'technical_conversations' %}">View all</a></div>
+            {% if conversations %}
+            <div class="tech-chat-list">
+                {% for conversation in conversations %}
+                <a href="{% url 'technical_teacher_conversation' conversation.id %}">
+                    <span class="tech-chat-dot"><i class="fas fa-comment"></i></span>
+                    <span><strong>{{ conversation.course_title }}</strong><small>{{ conversation.topic|default:"Course questions" }} · {{ conversation.updated_at|date:"M j" }}</small></span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="tech-empty-note">No saved teacher conversations yet. When configured, your course questions and replies will appear here.</p>
+            {% endif %}
+            <a class="tech-button tech-button-glass tech-chat-cta" href="{% url 'technical_teacher' %}">Open AI teacher <i class="fas fa-arrow-right"></i></a>
+        </article>
+    </section>
+</main>
+{% endblock %}

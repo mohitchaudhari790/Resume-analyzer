@@ -1,0 +1,15 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}Assessment Results | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}">{% endblock %}
+{% block content %}
+<main class="technical-page part3-page">
+    <nav class="tech-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'technical_assessments' %}">Assessments</a><i class="fas fa-chevron-right"></i><span>Results</span></nav>
+    <header class="tech-section-heading part3-heading"><div><p class="tech-eyebrow">{% if attempt.status == 'expired' %}TIME EXPIRED · RESULT SAVED{% else %}ASSESSMENT COMPLETE{% endif %}</p><h1>{{ attempt.scope_title }}</h1><p>{{ attempt.completed_at|date:"M j, Y · P" }} · {{ attempt.get_status_display }}</p></div><div class="part3-score-badge"><strong>{{ attempt.score_percent }}%</strong><span>{{ attempt.correct_count }}/{{ attempt.question_count }} correct</span></div></header>
+    <section class="tech-panel"><div class="tech-section-heading"><div><p class="tech-eyebrow">TOPIC PERFORMANCE</p><h2>What to revise</h2></div></div><div class="part3-topic-results">{% for result in topic_results %}<div><span>{{ result.title }}</span><strong>{{ result.correct }}/{{ result.total }} · {{ result.accuracy }}%</strong><div class="tech-progress-track"><span style="width:{{ result.accuracy }}%"></span></div></div>{% endfor %}</div></section>
+    <section class="tech-section"><div class="tech-section-heading"><div><p class="tech-eyebrow">ANSWER REVIEW</p><h2>Correct answers and explanations</h2></div></div>
+        {% for answer in questions %}<article class="tech-panel part3-result-question {% if answer.was_correct %}is-correct{% else %}is-wrong{% endif %}"><p class="tech-eyebrow">QUESTION {{ answer.order }} · {{ answer.topic_title }} · {{ answer.get_difficulty_display }}</p><h3>{{ answer.prompt }}</h3><p><strong>Your answer:</strong> {% if answer.selected_text %}{{ answer.selected_text }}{% else %}<em>Not answered</em>{% endif %}</p><p><strong>Correct answer:</strong> {{ answer.correct_text }}</p><p class="part3-prose">{{ answer.explanation }}</p></article>{% endfor %}
+    </section>
+    {% if attempt.topic %}<a class="tech-button tech-button-primary" href="{% url 'technical_assessment_start' 'topic' attempt.topic.slug %}">Practice this again <i class="fas fa-arrow-right"></i></a>{% elif attempt.subject %}<a class="tech-button tech-button-primary" href="{% url 'technical_assessment_start' 'subject' attempt.subject.slug %}">Practice this again <i class="fas fa-arrow-right"></i></a>{% else %}<a class="tech-button tech-button-primary" href="{% url 'technical_assessment_start' 'company' attempt.company.slug %}">Practice this again <i class="fas fa-arrow-right"></i></a>{% endif %}
+</main>
+{% endblock %}

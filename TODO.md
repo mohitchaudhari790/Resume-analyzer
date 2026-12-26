@@ -1,13 +1,10 @@
-# TODO: Run AI Resume Portal Project
+# Advanced AI Resume Analysis
 
-## Plan Breakdown (Approved)
-1. [x] **Run setup.bat** - Creates venv, installs requirements, migrations, superuser, sample jobs
-2. [x] **Update DB config** - Set DB_PASSWORD='postgres' in settings.py
-3. [ ] **Download spaCy model** - python -m spacy download en_core_web_sm
-4. [ ] **Verify setup** - python manage.py check
-5. [ ] **Start server** - start_server.bat or python manage.py runserver
-6. [ ] **Test access** - Visit http://127.0.0.1:8000/
-7. [ ] **Complete** - attempt_completion
+**Approved Plan:**
+1. [ ] Update ai_utils.py - Add success_prob, career_paths, improvements, completeness
+2. [ ] Update views.py - dashboard computes/passes metrics
+3. [ ] Update dashboard.html - Visual dashboard section
+4. [ ] Test + complete
 
-**Current Step: 4/7**
+**Current Step: 3/4** - ai_utils.py + views.py + dashboard.html updated
 

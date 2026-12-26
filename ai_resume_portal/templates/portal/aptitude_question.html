@@ -1,0 +1,98 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}Aptitude question {{ question.order }} | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/aptitude.css' %}">{% endblock %}
+
+{% block content %}
+<main class="aptitude-page">
+    <header class="apt-question-header">
+        <div>
+            <a class="apt-inline-link" href="{% url 'aptitude_home' %}"><i class="fas fa-arrow-left"></i> Aptitude practice</a>
+            <p class="apt-eyebrow">{% if attempt.mode == 'test' %}Timed test{% else %}Topic practice · {{ attempt.topic }}{% endif %}</p>
+            <h1>Question {{ question.order }} <span>of {{ attempt.question_count }}</span></h1>
+        </div>
+        {% if attempt.mode == 'test' %}
+        <div class="apt-timer" id="aptitude-timer" data-seconds="{{ remaining_seconds }}" role="timer" aria-live="polite">
+            <i class="fas fa-stopwatch"></i><span>Time left</span><strong id="aptitude-timer-value">--:--</strong>
+        </div>
+        {% endif %}
+    </header>
+
+    <div class="apt-progress" role="progressbar" aria-label="Question progress" aria-valuenow="{{ question.order }}" aria-valuemin="1" aria-valuemax="{{ attempt.question_count }}">
+        <span style="width: {{ progress_percent }}%"></span>
+    </div>
+
+    <section class="apt-panel apt-question-panel">
+        <div class="apt-question-meta">
+            <span>{{ question.get_category_display }}</span><span>{{ question.topic }}</span>
+            {% if question.is_marked %}<span class="apt-review-tag"><i class="fas fa-flag"></i> Marked for review</span>{% endif %}
+        </div>
+        <h2>{{ question.prompt }}</h2>
+        {% if error %}<p class="apt-form-error" role="alert">{{ error }}</p>{% endif %}
+        <form method="post" id="aptitude-attempt-form" class="apt-answer-form">
+            {% csrf_token %}
+            <fieldset>
+                <legend class="sr-only">Choose your answer</legend>
+                {% for option in question.option_rows %}
+                <label class="apt-option {% if option.selected %}is-selected{% endif %}">
+                    <input type="radio" name="selected_option" value="{{ option.index }}" {% if option.selected %}checked{% endif %}>
+                    <span class="apt-option-letter">{{ forloop.counter|add:"64"|stringformat:"c" }}</span>
+                    <span>{{ option.text }}</span>
+                </label>
+                {% endfor %}
+            </fieldset>
+            <div class="apt-question-actions">
+                <div>
+                    {% if question.order > 1 %}
+                    <button class="apt-button apt-button-secondary" type="submit" name="action" value="previous"><i class="fas fa-arrow-left"></i> Previous</button>
+                    {% endif %}
+                    <button class="apt-button apt-button-secondary" type="submit" name="action" value="mark">
+                        <i class="fas fa-flag"></i> {% if question.is_marked %}Unmark for review{% else %}Mark for review{% endif %}
+                    </button>
+                </div>
+                <div>
+                    <button class="apt-button apt-button-secondary" type="submit" name="action" value="save">Save answer</button>
+                    {% if question.order < attempt.question_count %}
+                    <button class="apt-button apt-button-primary" type="submit" name="action" value="next">Save &amp; next <i class="fas fa-arrow-right"></i></button>
+                    {% elif attempt.mode == 'practice' %}
+                    <button class="apt-button apt-button-primary" type="submit" name="action" value="finish">Submit and see results</button>
+                    {% endif %}
+                    {% if attempt.mode == 'test' %}
+                    <button class="apt-button apt-button-primary" type="submit" name="action" value="finish">Submit test</button>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+        <div class="apt-question-index" aria-label="Question list">
+            {% for item in attempt.questions.all %}
+            <a href="{% url 'aptitude_question' attempt.id item.order %}" aria-label="Question {{ item.order }}{% if item.selected_option != None %}, answered{% endif %}{% if item.is_marked %}, marked for review{% endif %}" class="{% if item.order == question.order %}is-current{% endif %}{% if item.selected_option != None %}is-answered{% endif %}{% if item.is_marked %}is-marked{% endif %}">{{ item.order }}</a>
+            {% endfor %}
+        </div>
+        <p class="apt-save-note"><i class="fas fa-circle-info"></i> Your selection is saved when you choose Save, Previous, Next, or Submit.</p>
+    </section>
+</main>
+{% if attempt.mode == 'test' %}
+<script>
+(() => {
+    const timer = document.getElementById('aptitude-timer');
+    const output = document.getElementById('aptitude-timer-value');
+    const finish = document.querySelector('#aptitude-attempt-form button[value="finish"]');
+    let remaining = Number(timer.dataset.seconds || 0);
+    const render = () => {
+        const minutes = Math.floor(remaining / 60);
+        const seconds = remaining % 60;
+        output.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        if (remaining <= 60) timer.classList.add('is-urgent');
+        if (remaining <= 0) {
+            if (finish) finish.click();
+            else document.getElementById('aptitude-attempt-form').requestSubmit();
+            return;
+        }
+        remaining -= 1;
+        window.setTimeout(render, 1000);
+    };
+    render();
+})();
+</script>
+{% endif %}
+{% endblock %}

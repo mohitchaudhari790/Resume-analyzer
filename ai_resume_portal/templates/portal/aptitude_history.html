@@ -1,0 +1,33 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}Aptitude history | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/aptitude.css' %}">{% endblock %}
+
+{% block content %}
+<main class="aptitude-page">
+    <header class="apt-hero">
+        <div><p class="apt-eyebrow">Your progress</p><h1>Aptitude attempt history</h1><p>Only your own attempts are shown here.</p></div>
+        <a class="apt-button apt-button-primary" href="{% url 'aptitude_home' %}">Start practicing</a>
+    </header>
+    {% if attempts %}
+    <div class="apt-attempt-list">
+        {% for attempt in attempts %}
+        <article class="apt-attempt-row">
+            <div>
+                <span class="apt-status {% if attempt.status == 'submitted' %}is-submitted{% endif %}">{{ attempt.get_status_display }}</span>
+                <h3>{% if attempt.mode == 'test' %}Mixed timed test · {{ attempt.duration_minutes }} minutes{% else %}{{ attempt.get_category_display }} · {{ attempt.topic }}{% endif %}</h3>
+                <p>{{ attempt.started_at|date:"M j, Y · P" }} · {{ attempt.question_count }} questions{% if attempt.status == 'submitted' %} · {{ attempt.correct_count }}/{{ attempt.question_count }} correct · {{ attempt.score }}%{% endif %}</p>
+            </div>
+            {% if attempt.status == 'submitted' %}
+            <a class="apt-button apt-button-secondary" href="{% url 'aptitude_result' attempt.id %}">View explanations</a>
+            {% else %}
+            <a class="apt-button apt-button-primary" href="{% url 'aptitude_question' attempt.id attempt.continue_order %}">Continue attempt</a>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <section class="apt-panel apt-empty-state"><i class="fas fa-clock-rotate-left"></i><h2>No attempts yet</h2><p>Start a topic practice or timed test to build your history.</p></section>
+    {% endif %}
+</main>
+{% endblock %}

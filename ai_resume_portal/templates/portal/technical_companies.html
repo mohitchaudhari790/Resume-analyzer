@@ -1,0 +1,14 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}Company Preparation | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}">{% endblock %}
+{% block content %}
+<main class="technical-page part3-page">
+    <nav class="tech-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'technical_dashboard' %}">Technical Prep</a><i class="fas fa-chevron-right"></i><span>Company preparation</span></nav>
+    <header class="tech-section-heading part3-heading"><div><p class="tech-eyebrow">PREPARE WITH A PLAN</p><h1>Company preparation</h1><p>Company-aligned practice roadmaps and preparation material. All listed questions are explicitly practice content unless a source is verified; none here are claimed to be past company exam questions.</p></div></header>
+    <section class="tech-course-grid part3-company-grid">
+        {% for company in companies %}<article class="tech-course-card"><div class="tech-course-top"><span class="tech-course-mark">{{ company.name|slice:":2"|upper }}</span><span class="tech-course-level">Preparation roadmap</span></div><h2>{{ company.name }}</h2><p>{{ company.overview|truncatechars:170 }}</p><div class="tech-course-progress"><div><span>Roadmap progress</span><strong>{{ company.completed_sections }}/{{ company.section_count }}</strong></div><div class="tech-progress-track"><span style="width:{{ company.progress_percent }}%"></span></div></div><a class="tech-course-link" href="{% url 'company_preparation_detail' company.slug %}">Open preparation <i class="fas fa-arrow-right"></i></a></article>
+        {% empty %}<section class="tech-panel tech-empty-state"><h2>No company preparation content</h2><p>Publish company roadmaps from Django Admin.</p></section>{% endfor %}
+    </section>
+</main>
+{% endblock %}

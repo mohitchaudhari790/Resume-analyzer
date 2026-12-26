@@ -104,6 +104,30 @@ class InterviewQuestionGenerator:
             "What is feature engineering?",
             "Explain the difference between bagging and boosting."
         ],
+        'java': [
+            "What is the difference between an interface and an abstract class in Java?",
+            "Explain how Java garbage collection works.",
+            "What is the difference between == and equals() in Java?",
+            "How do checked and unchecked exceptions differ?",
+            "Explain the Java Collections Framework and when you would use a HashMap.",
+            "What are Java streams and how do they support functional-style operations?",
+            "How do threads, synchronization, and race conditions relate in Java?",
+            "What is dependency injection and how is it commonly used in Java applications?",
+            "Explain the difference between JDK, JRE, and JVM.",
+            "How would you make a Java service resilient to a downstream failure?"
+        ],
+        'data analysis': [
+            "How do you validate and clean a dataset before analyzing it?",
+            "How would you explain a confidence interval to a non-technical stakeholder?",
+            "When would you use a median instead of a mean?",
+            "How do you identify and investigate an unexpected change in a business metric?",
+            "What is the difference between correlation and causation?",
+            "How would you design an experiment to measure a product change?",
+            "How do you choose an effective chart for comparing categories over time?",
+            "How do you handle missing values and outliers in a dataset?",
+            "What checks do you perform before presenting an analysis?",
+            "How would you turn a vague business question into measurable analysis?"
+        ],
         'rest api': [
             "What is REST and what are its principles?",
             "Explain HTTP methods (GET, POST, PUT, DELETE, PATCH).",
@@ -178,6 +202,22 @@ class InterviewQuestionGenerator:
         """
         self.skills = [skill.lower().strip() for skill in skills]
         self.job_role = job_role.lower() if job_role else None
+
+    ROLE_SKILL_MAPPING = {
+        'python developer': ['python', 'django', 'sql', 'rest api'],
+        'backend developer': ['python', 'django', 'sql', 'rest api'],
+        'frontend developer': ['javascript', 'react', 'html', 'css'],
+        'fullstack developer': ['javascript', 'react', 'python', 'sql', 'rest api'],
+        'full stack developer': ['javascript', 'react', 'python', 'sql', 'rest api'],
+        'full-stack developer': ['javascript', 'react', 'python', 'sql', 'rest api'],
+        'data scientist': ['python', 'machine learning', 'sql'],
+        'data analyst': ['data analysis', 'sql', 'python'],
+        'java developer': ['java', 'sql', 'rest api'],
+        'django developer': ['django', 'python', 'rest api'],
+        'machine learning engineer': ['machine learning', 'python', 'sql'],
+        'devops engineer': ['docker', 'aws', 'linux', 'git'],
+        'software engineer': ['python', 'javascript', 'sql', 'git'],
+    }
     
     def generate_skill_based_questions(self, questions_per_skill=3):
         """Generate questions based on user's skills"""
@@ -203,16 +243,8 @@ class InterviewQuestionGenerator:
         role = (job_role or self.job_role or '').lower()
         questions = []
         
-        role_skill_mapping = {
-            'backend developer': ['python', 'django', 'sql', 'rest api'],
-            'frontend developer': ['javascript', 'react', 'html', 'css'],
-            'fullstack developer': ['javascript', 'react', 'python', 'sql', 'rest api'],
-            'data scientist': ['python', 'machine learning', 'sql'],
-            'devops engineer': ['docker', 'aws', 'linux', 'git'],
-            'software engineer': ['python', 'javascript', 'sql', 'git']
-        }
-        
-        relevant_skills = role_skill_mapping.get(role, [])
+        role = ' '.join(role.replace('-', ' ').replace('_', ' ').split())
+        relevant_skills = self.ROLE_SKILL_MAPPING.get(role, [])
         
         for skill in relevant_skills:
             if skill in self.QUESTION_BANK:
@@ -226,6 +258,76 @@ class InterviewQuestionGenerator:
                     'difficulty': 'Medium'
                 } for q in skill_questions])
         
+        return questions
+
+    def generate_interview_questions(self, count=10, difficulty='intermediate'):
+        """Return the requested number of distinct role, skill, and general questions."""
+        count = max(1, int(count))
+        difficulty_guidance = {
+            'beginner': 'Focus on the core idea and explain it in clear, simple terms.',
+            'intermediate': 'Explain how you would apply the concept and include a practical example.',
+            'advanced': 'Address edge cases, trade-offs, and the reasoning behind your approach.',
+        }.get(difficulty, 'Explain your reasoning and include a practical example.')
+
+        def apply_difficulty(item):
+            return {
+                **item,
+                'question': f"{item['question']} {difficulty_guidance}",
+                'difficulty': difficulty.title(),
+            }
+
+        role_questions = self.generate_role_based_questions()
+        skill_questions = self.generate_skill_based_questions(questions_per_skill=count)
+        general_questions = []
+        for category, bank in self.GENERAL_QUESTIONS.items():
+            general_questions.extend({
+                'category': category.replace('_', ' ').title(),
+                'question': question,
+                'difficulty': 'General',
+            } for question in bank)
+        random.shuffle(role_questions)
+        random.shuffle(skill_questions)
+        random.shuffle(general_questions)
+
+        # Reserve a portion for the selected role; fill the rest from the user's
+        # skills and broad prompts. Deduplication handles overlap between both.
+        role_quota = min(len(role_questions), max(1, count // 2))
+        candidates = role_questions[:role_quota] + skill_questions + general_questions + role_questions[role_quota:]
+        questions = []
+        seen = set()
+        for item in candidates:
+            normalized = ' '.join(item['question'].casefold().split())
+            if normalized not in seen:
+                seen.add(normalized)
+                questions.append(apply_difficulty(item))
+                if len(questions) == count:
+                    return questions
+
+        # In unusual cases (unknown role and no supported user skills), generate
+        # additional, unique prompts rather than silently returning too few.
+        role_label = self.job_role.title() if self.job_role else 'this role'
+        skill_labels = self.skills or [role_label]
+        fallback_templates = [
+            "Describe a project where {topic} was important and explain how you measured success.",
+            "How would you investigate and resolve a difficult problem involving {topic}?",
+            "What trade-offs would you consider when choosing an approach to {topic}?",
+            "How would you explain a technical decision about {topic} to a non-technical teammate?",
+            "What would you improve in a system or workflow that depends on {topic}, and why?",
+        ]
+        fallback_index = 0
+        while len(questions) < count:
+            topic = skill_labels[fallback_index % len(skill_labels)]
+            template = fallback_templates[(fallback_index // len(skill_labels)) % len(fallback_templates)]
+            question = template.format(topic=topic)
+            if question.casefold() in seen:
+                question = f"{question} (scenario {fallback_index + 1})"
+            seen.add(question.casefold())
+            questions.append({
+                'skill': topic.title(),
+                'question': f'{question} {difficulty_guidance}',
+                'difficulty': difficulty.title(),
+            })
+            fallback_index += 1
         return questions
     
     def generate_general_questions(self, category='behavioral', count=5):

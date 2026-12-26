@@ -1,0 +1,92 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}{{ problem.title }} | Coding Arena | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">{% endblock %}
+
+{% block content %}
+<main class="technical-page tech-problem-page">
+    <nav class="tech-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'technical_arena' %}">Coding arena</a><i class="fas fa-chevron-right"></i><span>{{ problem.title }}</span></nav>
+    <header class="tech-problem-header">
+        <div><p class="tech-eyebrow">{{ problem.get_category_display }} · {{ problem.get_difficulty_display }}</p><h1>{{ problem.title }}</h1></div>
+        <form method="post"><input type="hidden" name="action" value="bookmark">{% csrf_token %}<button class="tech-button tech-button-glass" type="submit"><i class="fas fa-bookmark"></i> {% if is_bookmarked %}Remove bookmark{% else %}Bookmark problem{% endif %}</button></form>
+    </header>
+    <div class="tech-problem-layout">
+        <article class="tech-problem-description">
+            <section class="tech-panel"><p class="tech-eyebrow">PROBLEM</p><h2>Description</h2><p>{{ problem.description }}</p><h3>Sample input</h3><pre class="tech-code-block"><code>{{ problem.sample_input }}</code></pre><h3>Sample output</h3><pre class="tech-code-block"><code>{{ problem.sample_output }}</code></pre></section>
+            <section class="tech-panel"><p class="tech-eyebrow">PUBLIC TEST CASES</p><h2>Visible evaluation cases</h2><p class="tech-code-caption">These cases are visible and are the only cases used for the displayed score. There are no hidden tests.</p>
+                {% for case in public_test_cases %}
+                <details class="tech-public-test"><summary>Public case {{ forloop.counter }}</summary><div><strong>Input</strong><pre class="tech-code-block"><code>{{ case.input }}</code></pre><strong>Expected output</strong><pre class="tech-code-block"><code>{{ case.expected }}</code></pre></div></details>
+                {% endfor %}
+            </section>
+            {% if problem.hint %}<details class="tech-panel tech-hint"><summary><i class="fas fa-lightbulb"></i> Hint</summary><p>{{ problem.hint }}</p></details>{% endif %}
+            {% if history %}
+            <section class="tech-panel"><p class="tech-eyebrow">YOUR SUBMISSIONS</p><h2>Recent attempts</h2><div class="tech-run-history">{% for submission in history %}<div><span class="tech-run-history-status">{{ submission.status }} · {{ submission.passed_count }}/{{ submission.total_count }} public</span><strong>{{ submission.language|upper }}</strong><small>{{ submission.created_at|date:"M j, Y · P" }}</small>{% if submission.feedback %}<pre>{{ submission.feedback }}</pre>{% endif %}</div>{% endfor %}</div></section>
+            {% endif %}
+        </article>
+        <section class="tech-panel tech-arena-editor">
+            <div class="tech-section-heading"><div><p class="tech-eyebrow">SOLUTION EDITOR</p><h2>Write your solution</h2></div></div>
+            {% if provider_error %}<p class="tech-form-errors" role="alert">{{ provider_error }}</p>{% endif %}
+            <form method="post" id="arena-solution-form" class="tech-compiler-form">
+                {% csrf_token %}<input type="hidden" name="action" value="submit">
+                <div class="tech-compiler-toolbar"><div><label for="arena-language">Language</label><select name="language" id="arena-language">{% for slug, title, summary in language_choices %}<option value="{{ slug }}" {% if slug == language %}selected{% endif %}>{{ title }}</option>{% endfor %}</select></div><span class="tech-compiler-provider">{% if compiler_configured %}External provider configured{% else %}Provider setup required{% endif %}</span></div>
+                <label for="arena-source">Source code</label>
+                <textarea id="arena-source" name="source_code" rows="20" maxlength="12000" spellcheck="false">{{ source_code }}</textarea>
+                <label class="tech-consent"><input type="checkbox" name="send_to_provider" required><span>I consent to sending this code and the displayed public inputs to the external execution provider. Code is not run on this server.</span></label>
+                <div class="tech-editor-actions"><button type="button" class="tech-button tech-button-glass" id="arena-reset">Reset starter code</button><button type="button" class="tech-button tech-button-glass" id="arena-clear">Clear</button><button class="tech-button tech-button-primary" type="submit"><i class="fas fa-play"></i> Submit public tests</button></div>
+            </form>
+            {% if submission_result %}
+            <div class="tech-arena-result" role="status"><div class="tech-section-heading"><div><p class="tech-eyebrow">PUBLIC TEST RESULT</p><h3>{{ submission_result.status }}</h3></div><strong>{{ submission_result.passed }}/{{ submission_result.total }}</strong></div><p>{{ submission_result.feedback }}</p>
+                {% for test in submission_result.test_results %}
+                <details class="tech-test-result {% if test.passed %}is-passed{% else %}is-failed{% endif %}" {% if not test.passed %}open{% endif %}><summary>Test {{ test.number }} · {{ test.status }}{% if test.passed %} · passed{% else %} · failed{% endif %}{% if test.runtime %} · {{ test.runtime }} s{% endif %}</summary><div><strong>Expected</strong><pre class="tech-code-block"><code>{{ test.expected }}</code></pre><strong>Actual</strong><pre class="tech-code-block"><code>{{ test.actual }}</code></pre></div></details>
+                {% endfor %}
+                <small>Only the listed public test cases were executed; no hidden cases were evaluated.</small>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+</main>
+{{ problem.starter_code|json_script:"arena-starter-codes" }}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/typescript.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/php/php.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/go/go.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+(() => {
+    const textarea = document.getElementById('arena-source');
+    const language = document.getElementById('arena-language');
+    const starters = JSON.parse(document.getElementById('arena-starter-codes').textContent);
+    const form = document.getElementById('arena-solution-form');
+    let editor = null;
+    if (window.CodeMirror) {
+        editor = CodeMirror.fromTextArea(textarea, {
+            lineNumbers: true,
+            lineWrapping: true,
+            mode: 'python',
+            theme: 'material-darker',
+            indentUnit: 4,
+            tabSize: 4
+        });
+        editor.setSize(null, 420);
+    }
+    const getCode = () => editor ? editor.getValue() : textarea.value;
+    const setCode = value => editor ? editor.setValue(value) : textarea.value = value;
+    const modes = {
+        python: 'python', c: 'text/x-csrc', cpp: 'text/x-c++src', java: 'text/x-java',
+        javascript: 'javascript', sql: 'text/x-sql', php: 'application/x-httpd-php',
+        csharp: 'text/x-csharp', go: 'text/x-go', kotlin: 'text/x-kotlin',
+        typescript: 'text/typescript'
+    };
+    if (editor) editor.setOption('mode', modes[language.value] || 'text/plain');
+    language.addEventListener('change', () => {
+        if (editor) editor.setOption('mode', modes[language.value] || 'text/plain');
+    });
+    document.getElementById('arena-reset').addEventListener('click', () => { setCode(starters[language.value] || ''); });
+    document.getElementById('arena-clear').addEventListener('click', () => { setCode(''); });
+    form.addEventListener('submit', () => { if (editor) editor.save(); });
+})();
+</script>
+{% endblock %}

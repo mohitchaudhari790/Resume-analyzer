@@ -1,7 +1,7 @@
 {% extends 'portal/base.html' %}
 {% load custom_filters %}
 
-{% block title %}Job Listings{% endblock %}
+{% block title %}Job Listings - CAREER AI{% endblock %}
 
 {% block content %}
 <div class="job-listings-wrapper">
@@ -231,6 +231,7 @@
     margin: 0 auto;
 }
 
+
 .listings-header {
     text-align: center;
     margin-bottom: 30px;
@@ -248,10 +249,10 @@
 }
 
 .search-section {
-    background: white;
+    background: var(--white);
     border-radius: 15px;
     padding: 25px;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    box-shadow: 0 5px 20px var(--shadow);
     margin-bottom: 30px;
 }
 
@@ -278,16 +279,18 @@
 .search-input-wrapper input, .location-input-wrapper input {
     width: 100%;
     padding: 14px 14px 14px 45px;
-    border: 2px solid #e2e8f0;
+    border: 2px solid var(--gray-light);
     border-radius: 10px;
     font-size: 15px;
     transition: all 0.3s ease;
+    background: var(--light);
+    color: var(--dark);
 }
 
 .search-input-wrapper input:focus, .location-input-wrapper input:focus {
     outline: none;
-    border-color: #667eea;
-    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99, 126, 241, 0.1);
 }
 
 .btn-search {
@@ -314,24 +317,24 @@
 
 .btn-toggle-filters {
     padding: 10px 20px;
-    background: #f7fafc;
-    border: 2px solid #e2e8f0;
+    background: var(--light);
+    border: 2px solid var(--gray-light);
     border-radius: 8px;
-    color: #4a5568;
+    color: var(--gray);
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
 }
 
 .btn-toggle-filters:hover {
-    background: #edf2f7;
-    border-color: #cbd5e0;
+    background: var(--white);
+    border-color: var(--gray);
 }
 
 .filters-panel {
     margin-top: 20px;
     padding-top: 20px;
-    border-top: 2px solid #e2e8f0;
+    border-top: 2px solid var(--gray-light);
 }
 
 .filters-grid {
@@ -343,7 +346,7 @@
 
 .filter-group h4 {
     font-size: 14px;
-    color: #2d3748;
+    color: var(--dark);
     margin: 0 0 12px 0;
     font-weight: 600;
     display: flex;
@@ -368,7 +371,7 @@
 }
 
 .checkbox-label:hover {
-    background: #f7fafc;
+    background: var(--light);
 }
 
 .checkbox-label input[type="checkbox"] {
@@ -386,22 +389,26 @@
 .salary-inputs input {
     flex: 1;
     padding: 10px;
-    border: 2px solid #e2e8f0;
+    border: 2px solid var(--gray-light);
     border-radius: 8px;
     font-size: 14px;
+    background: var(--light);
+    color: var(--dark);
 }
 
 .separator {
-    color: #a0aec0;
+    color: var(--gray);
     font-weight: 600;
 }
 
 .filter-group input[type="text"] {
     width: 100%;
     padding: 10px;
-    border: 2px solid #e2e8f0;
+    border: 2px solid var(--gray-light);
     border-radius: 8px;
     font-size: 14px;
+    background: var(--light);
+    color: var(--dark);
 }
 
 .filter-actions {
@@ -416,14 +423,14 @@
     align-items: center;
     margin-bottom: 20px;
     padding: 15px 20px;
-    background: white;
+    background: var(--white);
     border-radius: 10px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 10px var(--shadow);
 }
 
 .results-header h3 {
     margin: 0;
-    color: #2d3748;
+    color: var(--dark);
     font-size: 20px;
 }
 
@@ -439,9 +446,10 @@
 }
 
 .job-card-advanced {
-    background: white;
+    background: var(--white);
     border-radius: 15px;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    box-shadow: 0 5px 20px var(--shadow);
+    border: 1px solid var(--gray-light);
     overflow: hidden;
     transition: all 0.3s ease;
 }
@@ -456,13 +464,13 @@
     justify-content: space-between;
     align-items: flex-start;
     padding: 20px;
-    background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
-    border-bottom: 2px solid #e2e8f0;
+    background: linear-gradient(135deg, var(--light) 0%, var(--white) 100%);
+    border-bottom: 2px solid var(--gray-light);
 }
 
 .job-title-section h3 {
     font-size: 22px;
-    color: #2d3748;
+    color: var(--dark);
     margin: 0 0 10px 0;
 }
 
@@ -484,7 +492,7 @@
 .badge-internship { background: #feebc8; color: #7c2d12; }
 .badge-contract { background: #e9d8fd; color: #44337a; }
 .badge-remote { background: #bee3f8; color: #2c5282; }
-.badge-experience { background: #e2e8f0; color: #2d3748; }
+.badge-experience { background: var(--light); color: var(--gray); }
 
 .match-circle {
     width: 70px;
@@ -505,7 +513,7 @@
 
 .match-label {
     font-size: 11px;
-    color: #718096;
+    color: var(--gray);
     margin-top: 5px;
 }
 
@@ -524,13 +532,13 @@
 
 .company-details h4 {
     font-size: 18px;
-    color: #2d3748;
+    color: var(--dark);
     margin: 0 0 8px 0;
 }
 
 .industry, .location {
     font-size: 14px;
-    color: #718096;
+    color: var(--gray);
     margin: 4px 0;
 }
 
@@ -551,10 +559,10 @@
 
 .salary-range {
     padding: 12px;
-    background: #f0fff4;
-    border-left: 4px solid #48bb78;
+    background: rgba(16, 185, 129, 0.1);
+    border-left: 4px solid var(--success);
     border-radius: 8px;
-    color: #22543d;
+    color: var(--success);
     font-weight: 600;
     margin-bottom: 15px;
 }
@@ -566,7 +574,7 @@
 .skills-match-section h5, .skills-missing-section h5 {
     font-size: 14px;
     margin: 0 0 10px 0;
-    color: #2d3748;
+    color: var(--dark);
 }
 
 .skill-tags {
@@ -593,15 +601,15 @@
 }
 
 .posted-time {
-    color: #a0aec0;
+    color: var(--gray);
     font-size: 13px;
     margin-top: 15px;
 }
 
 .job-card-footer {
     padding: 15px 20px;
-    background: #f7fafc;
-    border-top: 1px solid #e2e8f0;
+    background: var(--light);
+    border-top: 1px solid var(--gray-light);
 }
 
 .job-actions {
@@ -650,35 +658,36 @@
 
 .btn-icon {
     padding: 10px 15px;
-    background: #e2e8f0;
-    color: #4a5568;
+    background: var(--light);
+    color: var(--gray);
 }
 
 .btn-icon:hover {
-    background: #cbd5e0;
+    background: var(--white);
 }
 
 .empty-state {
     text-align: center;
     padding: 80px 20px;
-    background: white;
+    background: var(--white);
     border-radius: 15px;
+    border: 1px solid var(--gray-light);
 }
 
 .empty-state i {
     font-size: 80px;
-    color: #cbd5e0;
+    color: var(--gray-light);
     margin-bottom: 20px;
 }
 
 .empty-state h3 {
     font-size: 24px;
-    color: #2d3748;
+    color: var(--dark);
     margin: 0 0 10px 0;
 }
 
 .empty-state p {
-    color: #718096;
+    color: var(--gray);
     margin-bottom: 20px;
 }
 
@@ -706,6 +715,130 @@
         flex-direction: column;
         gap: 10px;
     }
+}
+
+.job-listings-wrapper .listings-header h1,
+.job-listings-wrapper .job-title-section h3,
+.job-listings-wrapper .company-details h4,
+.job-listings-wrapper .skills-match-section h5,
+.job-listings-wrapper .skills-missing-section h5,
+.job-listings-wrapper .results-header h3 {
+    color: var(--color-text-primary);
+}
+
+.job-listings-wrapper .listings-header p,
+.job-listings-wrapper .industry,
+.job-listings-wrapper .location,
+.job-listings-wrapper .posted-time,
+.job-listings-wrapper .match-label {
+    color: var(--color-text-secondary);
+}
+
+.job-listings-wrapper .results-header,
+.job-listings-wrapper .job-card-advanced,
+.job-listings-wrapper .empty-state {
+    color: var(--color-text-primary);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-panel);
+}
+
+.job-listings-wrapper .job-card-advanced {
+    overflow: hidden;
+}
+
+.job-listings-wrapper .job-card-advanced:hover {
+    border-color: var(--color-border-strong);
+}
+
+.job-listings-wrapper .job-card-header {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--color-brand) 7%, var(--color-surface-raised)), var(--color-surface));
+    border-bottom: 1px solid var(--color-border);
+}
+
+.job-listings-wrapper .company-info {
+    border-color: var(--color-border);
+}
+
+.job-listings-wrapper .badge-full_time,
+.job-listings-wrapper .skill-tag.matched {
+    color: var(--color-success);
+    background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface-raised));
+    border: 1px solid color-mix(in srgb, var(--color-success) 30%, transparent);
+}
+
+.job-listings-wrapper .badge-part_time {
+    color: var(--color-danger);
+    background: color-mix(in srgb, var(--color-danger) 14%, var(--color-surface-raised));
+    border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent);
+}
+
+.job-listings-wrapper .badge-internship,
+.job-listings-wrapper .match-circle.medium,
+.job-listings-wrapper .skill-tag.missing {
+    color: var(--color-warning);
+    background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface-raised));
+    border: 1px solid color-mix(in srgb, var(--color-warning) 30%, transparent);
+}
+
+.job-listings-wrapper .badge-contract,
+.job-listings-wrapper .badge-experience {
+    color: var(--color-brand-bright);
+    background: color-mix(in srgb, var(--color-brand) 12%, var(--color-surface-raised));
+    border: 1px solid color-mix(in srgb, var(--color-brand) 28%, transparent);
+}
+
+.job-listings-wrapper .badge-remote {
+    color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface-raised));
+    border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
+}
+
+.job-listings-wrapper .match-circle.high {
+    color: var(--color-success);
+    background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface-raised));
+    border: 1px solid color-mix(in srgb, var(--color-success) 35%, transparent);
+}
+
+.job-listings-wrapper .match-circle.low {
+    color: var(--color-danger);
+    background: color-mix(in srgb, var(--color-danger) 14%, var(--color-surface-raised));
+    border: 1px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
+}
+
+.job-listings-wrapper .salary-range {
+    color: var(--color-success);
+    background: color-mix(in srgb, var(--color-success) 10%, var(--color-surface-raised));
+    border-left-color: var(--color-success);
+}
+
+.job-listings-wrapper .job-card-footer {
+    background: color-mix(in srgb, var(--color-surface) 72%, var(--color-surface-raised));
+    border-color: var(--color-border);
+}
+
+.job-listings-wrapper .company-website,
+.job-listings-wrapper .btn-primary,
+.job-listings-wrapper .btn-search {
+    color: var(--color-brand-contrast);
+    background: var(--gradient-1);
+}
+
+.job-listings-wrapper .company-website:hover {
+    filter: brightness(1.08);
+}
+
+.job-listings-wrapper .btn-secondary,
+.job-listings-wrapper .btn-icon {
+    color: var(--color-text-primary);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border-strong);
+}
+
+.job-listings-wrapper .btn-success {
+    color: var(--color-success);
+    background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface-raised));
+    border: 1px solid color-mix(in srgb, var(--color-success) 30%, transparent);
 }
 </style>
 

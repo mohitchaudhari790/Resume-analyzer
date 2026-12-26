@@ -1,0 +1,83 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}Appearance Settings | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/appearance.css' %}">{% endblock %}
+{% block content %}
+<main class="appearance-page" data-appearance-form data-saved-theme="{{ saved_theme }}" data-saved-color="{{ saved_custom_color }}">
+    <header class="appearance-heading">
+        <div>
+            <p class="appearance-eyebrow">PERSONALIZE YOUR WORKSPACE</p>
+            <h1>Appearance settings</h1>
+            <p>Choose an accent for your CAREER AI workspace. Your preference is saved to your account and follows you between sessions.</p>
+        </div>
+        <span class="appearance-heading-icon" aria-hidden="true"><i class="fas fa-palette"></i></span>
+    </header>
+
+    <form method="post" class="appearance-layout" id="appearance-settings-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="appearance-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <section class="appearance-panel appearance-theme-panel" aria-labelledby="theme-options-title">
+            <div class="appearance-section-heading">
+                <div><p class="appearance-eyebrow">COLOR PALETTE</p><h2 id="theme-options-title">Choose a built-in theme</h2></div>
+                <span class="appearance-selected-label" id="selected-theme-label" aria-live="polite"></span>
+            </div>
+            <div class="appearance-theme-grid">
+                {% for radio in form.theme %}
+                <label class="appearance-theme-option" data-theme-option>
+                    {{ radio.tag }}
+                    <span class="appearance-theme-card">
+                        <span class="appearance-theme-swatch theme-swatch-{{ radio.choice_value }}" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <span class="appearance-theme-name">{{ radio.choice_label }}</span>
+                        {% if radio.choice_value == saved_theme %}<span class="appearance-saved-marker">Saved</span>{% endif %}
+                    </span>
+                </label>
+                {% endfor %}
+            </div>
+            {% if form.theme.errors %}<div class="appearance-errors" role="alert">{{ form.theme.errors }}</div>{% endif %}
+        </section>
+
+        <section class="appearance-panel appearance-custom-panel" aria-labelledby="custom-color-title">
+            <div class="appearance-section-heading">
+                <div><p class="appearance-eyebrow">MAKE IT YOURS</p><h2 id="custom-color-title">Custom accent color</h2></div>
+                <span class="appearance-custom-dot" id="custom-color-preview" aria-hidden="true"></span>
+            </div>
+            <p class="appearance-help">Pick a color or enter a six-digit HEX value. The preview updates immediately; preferences are saved only when you apply.</p>
+            <div class="appearance-color-controls">
+                <label class="appearance-color-picker-label" for="appearance-color-picker">Color picker</label>
+                <input type="color" id="appearance-color-picker" value="{% if appearance_custom_color %}{{ appearance_custom_color }}{% else %}#7475FF{% endif %}" aria-label="Choose a custom accent color">
+                <div class="appearance-hex-field">
+                    <label for="{{ form.custom_color.id_for_label }}">HEX code</label>
+                    {{ form.custom_color }}
+                    {% if form.custom_color.errors %}<div class="appearance-errors" role="alert">{{ form.custom_color.errors }}</div>{% endif %}
+                    <small>Format: #RRGGBB</small>
+                </div>
+            </div>
+            <p class="appearance-contrast-note"><i class="fas fa-circle-check" aria-hidden="true"></i> Text contrast is selected automatically for the custom accent.</p>
+        </section>
+
+        <aside class="appearance-preview-panel" aria-label="Live theme preview">
+            <div class="appearance-preview-copy">
+                <p class="appearance-eyebrow">LIVE PREVIEW</p>
+                <h2>Your workspace, your style.</h2>
+                <p>Preview accents on common interface elements before saving.</p>
+            </div>
+            <div class="appearance-preview-card">
+                <div class="appearance-preview-top"><span class="appearance-preview-mark"><i class="fas fa-sparkles"></i></span><span>CAREER AI</span><span class="appearance-preview-status">Ready</span></div>
+                <h3>Placement dashboard</h3>
+                <p>Your next step is within reach.</p>
+                <a href="#appearance-settings-form" class="appearance-preview-link">View your progress <i class="fas fa-arrow-right"></i></a>
+                <div class="appearance-preview-progress" aria-hidden="true"><span></span></div>
+                <button class="appearance-preview-button" type="button" tabindex="-1">Sample action</button>
+            </div>
+        </aside>
+
+        <div class="appearance-actions">
+            <button type="submit" name="action" value="reset" class="appearance-button appearance-button-quiet" formnovalidate>Reset to default</button>
+            <div>
+                <button type="button" class="appearance-button appearance-button-secondary" id="appearance-cancel">Cancel</button>
+                <button type="submit" name="action" value="save" class="appearance-button appearance-button-primary"><i class="fas fa-check" aria-hidden="true"></i> Apply and save</button>
+            </div>
+        </div>
+    </form>
+</main>
+{% endblock %}

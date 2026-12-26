@@ -1,0 +1,16 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}Technical Assessments | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}">{% endblock %}
+{% block content %}
+<main class="technical-page part3-page">
+    <nav class="tech-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'technical_dashboard' %}">Technical Prep</a><i class="fas fa-chevron-right"></i><span>Assessments</span></nav>
+    <header class="tech-section-heading part3-heading"><div><p class="tech-eyebrow">TIMED OR SELF-PACED · RANDOMIZED MCQS</p><h1>Technical assessments</h1><p>Choose a subject, topic, or company practice test. Tests use active database questions, shuffle questions and options per attempt, and save results privately to your account.</p></div></header>
+    <section class="tech-panel"><div class="tech-section-heading"><div><p class="tech-eyebrow">SUBJECT TESTS</p><h2>Core CS</h2></div><a class="tech-text-link" href="{% url 'technical_core_cs' %}">Browse study material</a></div><div class="part3-assessment-links">{% for subject in subjects %}<a href="{% url 'technical_assessment_start' 'subject' subject.slug %}"><span>{{ subject.title }}</span><i class="fas fa-arrow-right"></i></a>{% empty %}<p class="tech-empty-note">No subjects are published.</p>{% endfor %}</div></section>
+    <section class="tech-panel"><div class="tech-section-heading"><div><p class="tech-eyebrow">COMPANY PRACTICE TESTS</p><h2>Prepare by company</h2></div><a class="tech-text-link" href="{% url 'company_preparation_list' %}">Company roadmaps</a></div><div class="part3-assessment-links">{% for company in companies %}<a href="{% url 'technical_assessment_start' 'company' company.slug %}"><span>{{ company.name }} · practice test</span><i class="fas fa-arrow-right"></i></a>{% empty %}<p class="tech-empty-note">No company tests are available.</p>{% endfor %}</div></section>
+    <section class="tech-panel"><div class="tech-section-heading"><div><p class="tech-eyebrow">YOUR PRIVATE HISTORY</p><h2>Recent assessment results</h2></div></div>
+        {% if attempts %}<div class="part3-history-table"><div class="part3-history-header"><span>Assessment</span><span>Result</span><span>Completed</span></div>{% for attempt in attempts %}<a class="part3-history-row" href="{% url 'technical_assessment_result' attempt.pk %}"><span><strong>{{ attempt.scope_title }}</strong><small>{% if attempt.company %}Company practice{% elif attempt.topic %}Topic assessment{% else %}Subject assessment{% endif %} · {{ attempt.question_count }} questions</small></span><span>{{ attempt.score_percent }}% · {{ attempt.correct_count }}/{{ attempt.question_count }}</span><span>{{ attempt.completed_at|date:"M j, Y · P" }}{% if attempt.status == 'expired' %}<small>Time expired</small>{% endif %}</span></a>{% endfor %}</div>
+        {% else %}<p class="tech-empty-note">No completed technical assessments yet. Start a test to create your first real score record.</p>{% endif %}
+    </section>
+</main>
+{% endblock %}

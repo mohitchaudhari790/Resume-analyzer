@@ -1,0 +1,63 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}{{ lesson.title }} · {{ course.title }} | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}">{% endblock %}
+
+{% block content %}
+<main class="technical-page">
+    <nav class="tech-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'technical_dashboard' %}">Technical Prep</a><i class="fas fa-chevron-right"></i><a href="{% url 'technical_course' course.slug %}">{{ course.title }}</a><i class="fas fa-chevron-right"></i><span>{{ lesson.title }}</span></nav>
+    <header class="tech-lesson-hero">
+        <div><p class="tech-eyebrow">{{ course.title }} · LESSON {{ lesson.number }} OF {{ course.lesson_count }} · {{ lesson.level }}</p><h1>{{ lesson.title }}</h1><p>{{ course.summary }}</p></div>
+        {% if lesson.completed %}<span class="tech-completed-pill"><i class="fas fa-check"></i> Completed</span>{% endif %}
+    </header>
+    <div class="tech-lesson-layout">
+        <article class="tech-lesson-content">
+            <section class="tech-panel tech-reading">
+                <p class="tech-eyebrow">CONCEPT</p><h2>What you’ll learn</h2><p>{{ lesson.explanation }}</p>
+                {% if progress_record %}<p class="tech-code-caption">Your quiz record: {{ progress_record.quiz_correct }} correct from {{ progress_record.quiz_attempts }} attempt{{ progress_record.quiz_attempts|pluralize }}.</p>{% endif %}
+            </section>
+            <section class="tech-panel tech-reading">
+                <p class="tech-eyebrow">SYNTAX & EXAMPLE</p><h2>{{ course.title }} in practice</h2><p>{{ lesson.syntax }}</p>
+                <pre class="tech-code-block"><code>{{ lesson.example }}</code></pre>
+                <p class="tech-code-caption">Read the snippet, predict its behavior, then adapt it to a new input.</p>
+            </section>
+            <section class="tech-panel tech-reading">
+                <p class="tech-eyebrow">HANDS-ON EXERCISE</p><h2>Try it yourself</h2><p>{{ lesson.exercise }}</p>
+                <a class="tech-button tech-button-glass" href="{% url 'technical_compiler' %}?language={{ course.slug }}">Open code playground <i class="fas fa-arrow-up-right-from-square"></i></a>
+            </section>
+            <section class="tech-panel tech-quiz-panel">
+                <p class="tech-eyebrow">KNOWLEDGE CHECK</p><h2>{{ lesson.quiz }}</h2>
+                {% if quiz_result %}<div class="tech-quiz-feedback {% if quiz_result.correct %}is-correct{% else %}is-incorrect{% endif %}" role="status"><strong>{% if quiz_result.correct %}Correct{% else %}Not quite{% endif %}</strong><p>{{ quiz_result.explanation }}</p></div>{% endif %}
+                {% if feedback_message %}<p class="tech-form-error" role="alert">{{ feedback_message }}</p>{% endif %}
+                <form method="post" class="tech-quiz-form">
+                    {% csrf_token %}<input type="hidden" name="action" value="quiz">
+                    {% for option in lesson.options %}
+                    <label class="tech-quiz-option"><input type="radio" name="answer" value="{{ forloop.counter0 }}" {% if selected_answer == forloop.counter0 %}checked{% endif %}><span>{{ option }}</span></label>
+                    {% endfor %}
+                    <button class="tech-button tech-button-primary" type="submit">Check answer <i class="fas fa-check"></i></button>
+                </form>
+            </section>
+            <form method="post" class="tech-complete-form">
+                {% csrf_token %}<input type="hidden" name="action" value="complete">
+                <button class="tech-button tech-button-primary" type="submit">{% if lesson.completed %}Mark complete again{% else %}Mark lesson complete{% endif %} <i class="fas fa-arrow-right"></i></button>
+                <a class="tech-text-link" href="{% url 'technical_course' course.slug %}">Back to curriculum</a>
+            </form>
+        </article>
+        <aside class="tech-lesson-aside">
+            <section class="tech-panel tech-aside-panel">
+                <p class="tech-eyebrow">STUDY TOOLS</p><h2>Need a hand?</h2><p>Ask a course-aware programming teacher in English, Hindi, Hinglish, or Marathi.</p>
+                <a class="tech-button tech-button-glass" href="{% url 'technical_teacher' %}?course={{ course.slug }}&topic={{ lesson.title|urlencode }}">Ask the AI teacher</a>
+                {% if not teacher_configured %}<small>Provider configuration required; no simulated response will be shown.</small>{% endif %}
+            </section>
+            <section class="tech-panel tech-aside-panel">
+                <p class="tech-eyebrow">COURSE MAP</p><h2>{{ course.title }}</h2>
+                <ol class="tech-mini-curriculum">
+                    {% for item in course.lessons %}
+                    <li class="{% if item.slug == lesson.slug %}is-current{% endif %}{% if item.completed %} is-complete{% endif %}"><a href="{% url 'technical_lesson' course.slug item.slug %}"><span>{% if item.completed %}<i class="fas fa-check"></i>{% else %}{{ item.number }}{% endif %}</span>{{ item.title }}</a></li>
+                    {% endfor %}
+                </ol>
+            </section>
+        </aside>
+    </div>
+</main>
+{% endblock %}

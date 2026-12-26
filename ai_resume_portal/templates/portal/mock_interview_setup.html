@@ -1,0 +1,58 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}Start a Mock Interview | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/mock-interviews.css' %}">{% endblock %}
+
+{% block content %}
+<main class="interview-page">
+    <header class="interview-heading">
+        <p class="interview-eyebrow">Practice room</p>
+        <h1>Set up a mock interview</h1>
+        <p>Choose a target role and we’ll build a focused question set from the existing question bank and your skills.</p>
+    </header>
+
+    <section class="interview-card interview-setup-card">
+        <form method="post" class="interview-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="interview-errors">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="interview-form-grid">
+                <div class="interview-field">
+                <label for="{{ form.target_role.id_for_label }}">{{ form.target_role.label }}</label>
+                {{ form.target_role }}
+                {{ form.target_role.errors }}
+                <small>Choose the role you want to practice for.</small>
+                </div>
+                <div class="interview-field">
+                    <label for="{{ form.difficulty.id_for_label }}">Difficulty</label>
+                    {{ form.difficulty }}
+                    {{ form.difficulty.errors }}
+                    <small>Difficulty adds a response focus to each question.</small>
+                </div>
+            </div>
+            <div class="interview-form-grid">
+                <div class="interview-field">
+                    <label for="{{ form.question_count.id_for_label }}">{{ form.question_count.label }}</label>
+                    {{ form.question_count }}
+                    {{ form.question_count.errors }}
+                    <small>Choose 5, 10, or 15 questions.</small>
+                </div>
+            </div>
+            <div class="interview-field">
+                <label for="{{ form.skills.id_for_label }}">{{ form.skills.label }}</label>
+                {{ form.skills }}
+                {{ form.skills.errors }}
+                <small>{{ form.skills.help_text }}</small>
+            </div>
+            <div class="interview-note">
+                <i class="fas fa-info-circle" aria-hidden="true"></i>
+                <span>Answer scoring uses a transparent local rule-based rubric, not an LLM. It gives practice feedback, not a judgment of technical correctness.</span>
+            </div>
+            <div class="interview-actions">
+                <button class="interview-button primary" type="submit"><i class="fas fa-play" aria-hidden="true"></i> Start interview</button>
+                <a class="interview-button secondary" href="{% url 'mock_interview_history' %}">View history</a>
+            </div>
+        </form>
+    </section>
+</main>
+{% endblock %}

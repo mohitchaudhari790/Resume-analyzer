@@ -1,0 +1,27 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}{{ company.name }} Preparation | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}">{% endblock %}
+{% block content %}
+<main class="technical-page part3-page">
+    <nav class="tech-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'company_preparation_list' %}">Company Prep</a><i class="fas fa-chevron-right"></i><span>{{ company.name }}</span></nav>
+    <header class="tech-section-heading part3-heading"><div><p class="tech-eyebrow">PRACTICE ROADMAP</p><h1>{{ company.name }}</h1><p>{{ company.overview }}</p></div><a class="tech-button tech-button-primary" href="{% url 'technical_assessment_start' 'company' company.slug %}"><i class="fas fa-stopwatch"></i> Mock assessment</a></header>
+    <section class="tech-setup-note"><span class="tech-setup-icon"><i class="fas fa-circle-info"></i></span><div><h2>Practice material, not verified past papers</h2><p>These are independently prepared practice questions and general preparation guidance. No question is represented as having appeared in an actual {{ company.name }} examination. Content is editable in Django Admin.</p></div></section>
+    <section class="tech-panel"><div class="tech-section-heading"><div><p class="tech-eyebrow">PERSONAL CHECKLIST · {{ completed_sections }}/{{ sections|length }}</p><h2>Preparation roadmap</h2></div></div>
+        <div class="part3-roadmap">{% for section in sections %}<article class="part3-roadmap-item"><div><h3>{{ section.title }}</h3><p>{{ section.detail }}</p>
+            {% if section.slug == 'aptitude' %}<a class="tech-text-link" href="{% url 'aptitude_home' %}">Open Aptitude Prep</a>{% elif section.slug == 'programming-dsa' %}<a class="tech-text-link" href="{% url 'technical_arena' %}">Open Coding Arena</a>{% elif section.slug == 'core-cs' %}<a class="tech-text-link" href="{% url 'technical_core_cs' %}">Open Core CS</a>{% endif %}
+        </div><form method="post">{% csrf_token %}<input type="hidden" name="action" value="progress"><input type="hidden" name="section_slug" value="{{ section.slug }}"><label class="part3-check-label"><input type="checkbox" name="completed" {% if section.completed %}checked{% endif %} onchange="this.form.submit()"> Completed</label></form></article>{% empty %}<p class="tech-empty-note">No roadmap sections have been published.</p>{% endfor %}</div>
+    </section>
+    <section class="part3-learning-grid">
+        <article class="tech-panel"><p class="tech-eyebrow">COMMON APTITUDE PRACTICE</p><h2>Suggested areas</h2><ul class="part3-simple-list">{% for item in company.aptitude_topics %}<li>{{ item }}</li>{% empty %}<li>No aptitude topics added yet.</li>{% endfor %}</ul><a class="tech-text-link" href="{% url 'aptitude_home' %}">Practice aptitude <i class="fas fa-arrow-right"></i></a></article>
+        <article class="tech-panel"><p class="tech-eyebrow">TECHNICAL &amp; HR INTERVIEW PRACTICE</p><h2>Rehearse your answers</h2>{% for item in company.interview_questions %}<details class="part3-interview-item"><summary>{{ item.question }}</summary><p>{{ item.answer }}</p></details>{% empty %}<p class="tech-empty-note">Interview practice prompts have not been added.</p>{% endfor %}</article>
+    </section>
+    <section class="tech-section">
+        <div class="tech-section-heading"><div><p class="tech-eyebrow">TECHNICAL MCQS · PRACTICE QUESTIONS</p><h2>Build your fundamentals</h2></div><a class="tech-text-link" href="{% url 'technical_assessment_start' 'company' company.slug %}">Take company practice assessment</a></div>
+        {% for question in practice_questions %}<article class="tech-panel part3-mcq-card"><p class="tech-eyebrow">{{ question.topic_title }} · {{ question.get_difficulty_display }} · {{ question.source_label }}</p><h3>{{ question.prompt }}</h3>
+            <form method="post" class="part3-mcq-form">{% csrf_token %}<input type="hidden" name="action" value="practice"><input type="hidden" name="question_id" value="{{ question.pk }}">{% for option in question.options %}<label class="tech-quiz-option"><input type="radio" name="answer" value="{{ forloop.counter0 }}" required><span>{{ option }}</span></label>{% endfor %}<button class="tech-button tech-button-glass" type="submit">Check answer</button></form>
+            {% if practice_feedback.0 == question.pk %}<div class="part3-feedback {% if practice_feedback.2 %}is-correct{% else %}is-wrong{% endif %}" role="status"><strong>{{ practice_feedback.1 }}</strong><p>Correct answer: {{ question.correct_text }} — {{ question.explanation }}</p></div>{% endif %}
+        </article>{% empty %}<section class="tech-panel tech-empty-state"><h2>No company-tagged practice questions</h2><p>An administrator can add practice MCQs for this company.</p></section>{% endfor %}
+    </section>
+</main>
+{% endblock %}

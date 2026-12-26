@@ -1,0 +1,21 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}{{ subject.title }} | Core CS | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}">{% endblock %}
+{% block content %}
+<main class="technical-page part3-page">
+    <nav class="tech-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'technical_core_cs' %}">Core CS</a><i class="fas fa-chevron-right"></i><span>{{ subject.title }}</span></nav>
+    <header class="tech-section-heading part3-heading"><div><p class="tech-eyebrow">CORE SUBJECT</p><h1>{{ subject.title }}</h1><p>{{ subject.description }}</p></div><a class="tech-button tech-button-primary" href="{% url 'technical_assessment_start' 'subject' subject.slug %}"><i class="fas fa-stopwatch"></i> Start subject assessment</a></header>
+    <p class="tech-code-caption">{{ question_count }} available practice questions. Assessments offer 10, 20, or 30 questions where the selected bank has enough questions.</p>
+    <section class="part3-topic-grid">
+        {% for topic in topics %}
+        <article class="tech-panel part3-topic-card">
+            <div class="tech-course-top"><span class="tech-lesson-level level-{{ topic.level }}">{{ topic.get_level_display }}</span>{% if topic.is_completed %}<span class="part3-complete-badge"><i class="fas fa-circle-check"></i> Completed</span>{% endif %}</div>
+            <h2><a href="{% url 'technical_topic' topic.slug %}">{{ topic.title }}</a></h2>
+            <p>{{ topic.explanation|truncatechars:220 }}</p>
+            <div class="part3-topic-actions"><a class="tech-text-link" href="{% url 'technical_topic' topic.slug %}">Study topic</a><a class="tech-text-link" href="{% url 'technical_assessment_start' 'topic' topic.slug %}">Topic test ({{ topic.question_count }} questions)</a></div>
+        </article>
+        {% empty %}<section class="tech-panel tech-empty-state"><h2>No topics published</h2><p>An administrator can add learning topics to this subject.</p></section>{% endfor %}
+    </section>
+</main>
+{% endblock %}

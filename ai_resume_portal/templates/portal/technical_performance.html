@@ -1,0 +1,28 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}Technical Performance | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}">{% endblock %}
+{% block content %}
+<main class="technical-page part3-page">
+    <nav class="tech-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'technical_dashboard' %}">Technical Prep</a><i class="fas fa-chevron-right"></i><span>Performance</span></nav>
+    <header class="tech-section-heading part3-heading"><div><p class="tech-eyebrow">YOUR RECORDED ACTIVITY</p><h1>Technical performance</h1><p>All counts and scores below come from your account’s saved lessons, code submissions, and completed assessments. No streaks or scores are estimated.</p></div></header>
+    <section class="part3-stat-grid">
+        <article><span>Completed lessons</span><strong>{{ completed_lessons }}<small> / {{ total_lessons }}</small></strong></article>
+        <article><span>Coding problems solved</span><strong>{{ solved_problems }}<small> / {{ problem_attempts }} attempts</small></strong></article>
+        <article><span>Compiler runs saved</span><strong>{{ code_submission_count }}</strong></article>
+        <article><span>Assessments completed</span><strong>{{ assessment_count }}</strong></article>
+    </section>
+    <section class="tech-panel part3-performance-panel"><div class="tech-section-heading"><div><p class="tech-eyebrow">LANGUAGE LEARNING</p><h2>Course progress</h2></div></div><div class="part3-course-progress-grid">{% for course in courses %}<div><span>{{ course.title }}</span><strong>{{ course.completed_count }}/{{ course.lesson_count }}</strong><div class="tech-progress-track"><span style="width:{{ course.progress_percent }}%"></span></div></div>{% endfor %}</div></section>
+    <section class="tech-panel part3-performance-panel"><div class="tech-section-heading"><div><p class="tech-eyebrow">LAST 7 CALENDAR DAYS</p><h2>Learning activity</h2></div></div><div class="part3-activity-chart" role="img" aria-label="Actual recorded activity by day">{% for day in weekly_activity %}<div><span>{{ day.count }}</span><div class="part3-activity-bar"><i style="height:{% if day.count %}{{ day.percent }}{% else %}2{% endif %}%"></i></div><small>{{ day.label }}</small></div>{% endfor %}</div><p class="tech-code-caption">Counts include saved lesson-progress updates, compiler runs, coding submissions, and completed assessments.</p></section>
+    <section class="part3-learning-grid">
+        <article class="tech-panel"><p class="tech-eyebrow">SUBJECT ASSESSMENTS</p><h2>Subject-wise scores</h2>{% for result in subject_performance %}<div class="part3-score-row"><span>{{ result.title }} <small>{{ result.attempts }} attempts</small></span><strong>{{ result.average }}% avg.</strong></div>{% empty %}<p class="tech-empty-note">Complete a subject assessment to see your recorded scores.</p>{% endfor %}</article>
+        <article class="tech-panel"><p class="tech-eyebrow">BASED ON YOUR ANSWERS</p><h2>Strong topics</h2>{% for item in strong_topics %}<div class="part3-score-row"><span>{{ item.title }} <small>{{ item.correct }}/{{ item.total }} correct</small></span><strong>{{ item.accuracy }}%</strong></div>{% empty %}<p class="tech-empty-note">Strong topics appear after assessment answers are recorded.</p>{% endfor %}</article>
+    </section>
+    <section class="part3-learning-grid">
+        <article class="tech-panel"><p class="tech-eyebrow">REVISIT THESE AREAS</p><h2>Weak topics</h2>{% for item in weak_topics %}<div class="part3-score-row"><span>{{ item.title }} <small>{{ item.correct }}/{{ item.total }} correct</small></span><strong>{{ item.accuracy }}%</strong></div>{% empty %}<p class="tech-empty-note">No topic is currently below 60% in your recorded assessment results.</p>{% endfor %}</article>
+        <article class="tech-panel"><p class="tech-eyebrow">PERSONALIZED FROM SAVED RESULTS</p><h2>Recommended next topics</h2>{% for item in recommendations %}<div class="part3-recommendation"><i class="fas fa-arrow-trend-up"></i><span>Review <strong>{{ item.title }}</strong> using missed-answer explanations, then retake a topic assessment.</span></div>{% empty %}<p class="tech-empty-note">Complete more Core CS assessments to receive recommendations based on your actual answers.</p>{% endfor %}<a class="tech-text-link" href="{% url 'technical_core_cs' %}">Browse Core CS topics</a></article>
+    </section>
+    <section class="tech-panel part3-performance-panel"><div class="tech-section-heading"><div><p class="tech-eyebrow">COMPANY CHECKLISTS</p><h2>Preparation progress</h2></div><a class="tech-text-link" href="{% url 'company_preparation_list' %}">Open companies</a></div>{% for item in company_progress %}<div class="part3-company-progress"><span>{{ item.company.name }}</span><span>{{ item.completed }}/{{ item.total }} sections</span><div class="tech-progress-track"><span style="width:{{ item.percent }}%"></span></div></div>{% empty %}<p class="tech-empty-note">No company preparation roadmaps are active.</p>{% endfor %}</section>
+    <section class="tech-panel part3-performance-panel"><div class="tech-section-heading"><div><p class="tech-eyebrow">RECENT SAVED RECORDS</p><h2>Activity history</h2></div></div>{% for item in history %}<div class="part3-history-entry"><span><strong>{{ item.title }}</strong><small>{{ item.kind }} · {{ item.status }}</small></span><time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:"M j, Y · P" }}</time></div>{% empty %}<p class="tech-empty-note">Your recorded activity will appear here after you complete lessons, run code, submit coding problems, or finish an assessment.</p>{% endfor %}</section>
+</main>
+{% endblock %}

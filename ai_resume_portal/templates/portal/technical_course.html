@@ -1,0 +1,33 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}{{ course.title }} learning path | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}">{% endblock %}
+
+{% block content %}
+<main class="technical-page">
+    <nav class="tech-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'technical_dashboard' %}">Technical Prep</a><i class="fas fa-chevron-right"></i><span>{{ course.title }}</span></nav>
+    <header class="tech-course-hero">
+        <div>
+            <p class="tech-eyebrow">LEARNING PATH · 3 LEVELS</p>
+            <h1>{{ course.title }}</h1>
+            <p>{{ course.summary }}</p>
+            <a class="tech-button tech-button-primary" href="{% url 'technical_lesson' course.slug next_lesson.slug|default:course.lessons.0.slug %}">{% if next_lesson %}Continue learning{% else %}Review course{% endif %} <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="tech-course-hero-stat"><strong>{{ course.progress_percent }}%</strong><span>course complete</span><div class="tech-progress-track"><span style="width: {{ course.progress_percent }}%"></span></div><small>{{ course.completed_count }} of {{ course.lesson_count }} lessons</small></div>
+    </header>
+
+    <section class="tech-section">
+        <div class="tech-section-heading"><div><p class="tech-eyebrow">FROM FIRST STEPS TO INTERVIEWS</p><h2>Course curriculum</h2></div><a class="tech-text-link" href="{% url 'technical_teacher' %}?course={{ course.slug }}">Ask about {{ course.title }}</a></div>
+        <div class="tech-lesson-list">
+            {% for lesson in course.lessons %}
+            <a class="tech-lesson-row {% if lesson.completed %}is-complete{% endif %}" href="{% url 'technical_lesson' course.slug lesson.slug %}">
+                <span class="tech-lesson-number">{% if lesson.completed %}<i class="fas fa-check"></i>{% else %}{{ lesson.number|stringformat:"02d" }}{% endif %}</span>
+                <span class="tech-lesson-main"><strong>{{ lesson.title }}</strong><small>{{ lesson.exercise|truncatechars:105 }} · {{ lesson.quiz_attempts }} quiz attempt{{ lesson.quiz_attempts|pluralize }}</small></span>
+                <span class="tech-lesson-level level-{{ lesson.level|lower }}">{{ lesson.level }}</span>
+                <i class="fas fa-arrow-right tech-lesson-arrow"></i>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+{% endblock %}

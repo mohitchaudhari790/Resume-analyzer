@@ -1,0 +1,21 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}Core Computer Science | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}">{% endblock %}
+{% block content %}
+<main class="technical-page part3-page">
+    <nav class="tech-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'technical_dashboard' %}">Technical Prep</a><i class="fas fa-chevron-right"></i><span>Core CS</span></nav>
+    <header class="tech-section-heading part3-heading"><div><p class="tech-eyebrow">FOUNDATIONS FOR TECHNICAL INTERVIEWS</p><h1>Core Computer Science</h1><p>Study curated foundations through advanced concepts, review notes, interview answers, and topic MCQs. Practice questions are not represented as company exam questions.</p></div><a class="tech-button tech-button-primary" href="{% url 'technical_assessments' %}">Assessments <i class="fas fa-arrow-right"></i></a></header>
+    <section class="tech-course-grid part3-subject-grid">
+        {% for subject in subjects %}
+        <article class="tech-course-card">
+            <div class="tech-course-top"><span class="tech-course-mark">{{ subject.title|slice:":2"|upper }}</span><span class="tech-course-level">{{ subject.topic_count }} study topics</span></div>
+            <h2>{{ subject.title }}</h2><p>{{ subject.description }}</p>
+            <div class="part3-topic-chips">{% for topic in subject.active_topics %}<a href="{% url 'technical_topic' topic.slug %}">{{ topic.title }}</a>{% endfor %}</div>
+            <div class="tech-course-progress"><div><span>Topics completed</span><strong>{{ subject.completed_topics }}/{{ subject.topic_count }}</strong></div><div class="tech-progress-track" role="progressbar" aria-label="{{ subject.title }} progress" aria-valuenow="{{ subject.completed_topics }}" aria-valuemin="0" aria-valuemax="{{ subject.topic_count }}"><span style="width:{% if subject.topic_count %}{% widthratio subject.completed_topics subject.topic_count 100 %}{% else %}0{% endif %}%"></span></div></div>
+            <a class="tech-course-link" href="{% url 'technical_subject' subject.slug %}">Open subject <i class="fas fa-arrow-right"></i></a>
+        </article>
+        {% empty %}<section class="tech-panel tech-empty-state"><h2>Core CS content is not available</h2><p>Ask an administrator to publish subjects and topics.</p></section>{% endfor %}
+    </section>
+</main>
+{% endblock %}

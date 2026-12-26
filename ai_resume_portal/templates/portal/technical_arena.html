@@ -1,0 +1,42 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}Coding Practice Arena | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}">{% endblock %}
+
+{% block content %}
+<main class="technical-page tech-arena-page">
+    <nav class="tech-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'technical_dashboard' %}">Technical Prep</a><i class="fas fa-chevron-right"></i><span>Coding arena</span></nav>
+    <header class="tech-section-heading tech-arena-heading"><div><p class="tech-eyebrow">DATA STRUCTURES &amp; ALGORITHMS</p><h1>Coding practice arena</h1><p>Solve curated problems with public sample tests. Submissions run through the configured isolated compiler; there is no hidden-test evaluation.</p></div><a class="tech-button tech-button-glass" href="{% url 'technical_compiler' %}"><i class="fas fa-terminal"></i> Open compiler</a></header>
+    <section class="tech-arena-summary">
+        <div><span class="tech-quick-icon purple"><i class="fas fa-circle-check"></i></span><span><strong>{{ completed_problems }}</strong><small>Problems accepted</small></span></div>
+        <div><span class="tech-quick-icon blue"><i class="fas fa-layer-group"></i></span><span><strong>{{ problems|length }}</strong><small>Problems in this view</small></span></div>
+        <a href="?bookmarks=1"><span class="tech-quick-icon cyan"><i class="fas fa-bookmark"></i></span><span><strong>Bookmarks</strong><small>Show saved problems</small></span></a>
+    </section>
+    {% if daily_problem %}
+    <a class="tech-daily-challenge" href="{% url 'technical_problem' daily_problem.slug %}">
+        <span class="tech-daily-icon"><i class="fas fa-bolt"></i></span>
+        <span><small>DAILY CHALLENGE · {{ daily_problem.get_category_display }} · {{ daily_problem.get_difficulty_display }}</small><strong>{{ daily_problem.title }}</strong><span>{{ daily_problem.description|truncatechars:145 }}</span></span>
+        <i class="fas fa-arrow-right"></i>
+    </a>
+    {% endif %}
+    <form method="get" class="tech-arena-filters">
+        <div><label for="arena-category">Category</label><select id="arena-category" name="category"><option value="">All DSA categories</option>{% for key, label in categories %}<option value="{{ key }}" {% if key == selected_category %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div><label for="arena-difficulty">Difficulty</label><select id="arena-difficulty" name="difficulty"><option value="">All difficulty levels</option>{% for key, label in difficulties %}<option value="{{ key }}" {% if key == selected_difficulty %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        {% if request.GET.bookmarks %}<input type="hidden" name="bookmarks" value="{{ request.GET.bookmarks }}">{% endif %}
+        <button class="tech-button tech-button-primary" type="submit"><i class="fas fa-filter"></i> Filter</button>
+        <a class="tech-button tech-button-glass" href="{% url 'technical_arena' %}">Clear</a>
+    </form>
+    <section class="tech-problem-grid">
+        {% for problem in problems %}
+        <article class="tech-problem-card">
+            <div class="tech-problem-card-head"><span class="tech-lesson-level level-{{ problem.difficulty }}">{{ problem.get_difficulty_display }}</span><span>{{ problem.get_category_display }}</span></div>
+            <h2><a href="{% url 'technical_problem' problem.slug %}">{{ problem.title }}</a></h2>
+            <p>{{ problem.description|truncatechars:155 }}</p>
+            <div class="tech-problem-card-foot"><span>{{ problem.public_test_cases|length }} public samples</span><a href="{% url 'technical_problem' problem.slug %}">Solve <i class="fas fa-arrow-right"></i></a></div>
+        </article>
+        {% empty %}
+        <div class="tech-panel tech-empty-state"><i class="fas fa-filter-circle-xmark"></i><h2>No problems match</h2><p>Change your filters, or bookmark a problem to add it to this list.</p></div>
+        {% endfor %}
+    </section>
+</main>
+{% endblock %}

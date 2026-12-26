@@ -1,0 +1,58 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}Aptitude result | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/aptitude.css' %}">{% endblock %}
+
+{% block content %}
+<main class="aptitude-page">
+    <header class="apt-hero">
+        <div>
+            <p class="apt-eyebrow">Attempt complete</p>
+            <h1>{% if attempt.mode == 'test' %}Timed test result{% else %}{{ attempt.topic }} practice result{% endif %}</h1>
+            <p>Submitted {{ attempt.submitted_at|date:"M j, Y · P" }} · {{ time_taken_minutes }}m {{ time_taken_remainder }}s elapsed</p>
+        </div>
+        <a class="apt-button apt-button-secondary" href="{% url 'aptitude_home' %}">Practice another topic</a>
+    </header>
+    <section class="apt-result-overview">
+        <div class="apt-score-circle"><strong>{{ attempt.score }}%</strong><span>score</span></div>
+        <div>
+            <h2>{% if attempt.score >= 80 %}Excellent work{% elif attempt.score >= 60 %}Good progress{% else %}A useful baseline{% endif %}</h2>
+            <p>{% if attempt.mode == 'test' %}{{ attempt.duration_minutes }} minute test{% else %}Untimed topic practice{% endif %} · {{ attempt.question_count }} questions</p>
+            <div class="apt-result-metrics">
+                <span><strong>{{ attempt.correct_count }}</strong> correct</span>
+                <span><strong>{{ incorrect_count }}</strong> incorrect or unanswered</span>
+                <span><strong>{{ accuracy }}%</strong> accuracy</span>
+            </div>
+            {% if weakest_topic and weakest_topic.percent < 100 %}
+            <div class="apt-recommendation"><i class="fas fa-lightbulb"></i> Recommendation: revisit {{ weakest_topic.topic }} ({{ weakest_topic.percent }}% in this attempt).</div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="apt-section">
+        <div class="apt-section-heading"><div><p class="apt-eyebrow">Your answers</p><h2>Topic breakdown</h2></div></div>
+        <div class="apt-stat-grid">
+            {% for stat in topic_statistics %}
+            <div class="apt-stat"><span>{{ stat.topic }}</span><strong>{{ stat.percent }}%</strong><small>{{ stat.correct }}/{{ stat.total }} correct</small><div class="apt-mini-track"><span style="width: {{ stat.percent }}%"></span></div></div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="apt-section">
+        <div class="apt-section-heading"><div><p class="apt-eyebrow">Learn from each answer</p><h2>Explanations</h2></div></div>
+        <div class="apt-result-list">
+            {% for question in questions %}
+            <article class="apt-panel apt-result-question {% if question.was_correct %}is-correct{% else %}is-incorrect{% endif %}">
+                <div class="apt-result-title">
+                    <div><p class="apt-eyebrow">Question {{ question.order }} · {{ question.topic }}</p><h3>{{ question.prompt }}</h3></div>
+                    <span class="apt-answer-status">{% if question.was_correct %}<i class="fas fa-check"></i> Correct{% else %}<i class="fas fa-xmark"></i> Incorrect{% endif %}</span>
+                </div>
+                <p><strong>Your answer:</strong> {% if question.selected_text %}{{ question.selected_text }}{% else %}<span class="apt-muted">Not answered</span>{% endif %}</p>
+                <p><strong>Correct answer:</strong> {{ question.correct_text }}</p>
+                <div class="apt-explanation"><strong>Why:</strong> {{ question.explanation }}</div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+{% endblock %}

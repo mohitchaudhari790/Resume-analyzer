@@ -1,0 +1,62 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}Interview Question {{ question.order }} | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/mock-interviews.css' %}">{% endblock %}
+
+{% block content %}
+<main class="interview-page">
+    <header class="interview-heading interview-heading-row">
+        <div>
+            <p class="interview-eyebrow">Interview in progress</p>
+            <h1>{{ session.target_role }}</h1>
+            <p>Question {{ question.order }} of {{ session.question_count }} · {{ answered_count }} answered</p>
+        </div>
+        <button class="interview-text-link" type="submit" form="interview-answer-form" name="action" value="leave">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i> Save and leave
+        </button>
+    </header>
+
+    <div class="interview-progress" role="progressbar" aria-label="Interview progress" aria-valuenow="{{ question.order }}" aria-valuemin="0" aria-valuemax="{{ session.question_count }}">
+        <span style="width: {{ progress_percent }}%"></span>
+    </div>
+
+    <section class="interview-card interview-question-card">
+        <div class="interview-question-meta">
+            {% if question.skill %}<span class="interview-tag">{{ question.skill }}</span>{% endif %}
+            {% if question.category %}<span class="interview-tag muted">{{ question.category }}</span>{% endif %}
+            {% if question.difficulty %}<span class="interview-tag muted">{{ question.difficulty }}</span>{% endif %}
+        </div>
+        <h2 class="interview-question-text">{{ question.text }}</h2>
+        <p class="interview-question-tip">Difficulty: {{ session.get_difficulty_display }} · Your answer is saved when you navigate, leave, or finish the interview.</p>
+
+        <form method="post" id="interview-answer-form" class="interview-form">
+            {% csrf_token %}
+            <div class="interview-field">
+                <label for="{{ form.answer.id_for_label }}">Your answer</label>
+                {{ form.answer }}
+                {{ form.answer.errors }}
+            </div>
+            <div class="interview-question-navigation">
+                {% if question.order > 1 %}
+                <button class="interview-button secondary" type="submit" name="action" value="previous">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i> Previous
+                </button>
+                {% else %}
+                <span></span>
+                {% endif %}
+                <div class="interview-actions">
+                    {% if question.order < session.question_count %}
+                    <button class="interview-button primary" type="submit" name="action" value="next">
+                        Save &amp; next <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+                    {% else %}
+                    <button class="interview-button secondary" type="submit" name="action" value="next">Save answer</button>
+                    {% endif %}
+                    <button class="interview-button finish" type="submit" name="action" value="finish">Finish &amp; view report</button>
+                </div>
+            </div>
+        </form>
+    </section>
+</main>
+{% endblock %}

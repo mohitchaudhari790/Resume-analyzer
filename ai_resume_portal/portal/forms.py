@@ -15,7 +15,7 @@ class UserRegisterForm(UserCreationForm):
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
-        fields = ['phone', 'city', 'skills', 'education', 'experience', 'linkedin', 'portfolio', 'profile_pic']
+        fields = ['phone', 'city', 'skills', 'education', 'experience', 'linkedin', 'portfolio']
         widgets = {
             'skills': forms.Textarea(attrs={'rows': 3, 'placeholder': 'e.g., Python, Django, JavaScript'}),
             'education': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Your educational background'}),

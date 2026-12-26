@@ -1,0 +1,104 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}Interview Report | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/mock-interviews.css' %}">{% endblock %}
+
+{% block content %}
+<main class="interview-page">
+    <header class="interview-heading interview-heading-row">
+        <div>
+            <p class="interview-eyebrow">Session report</p>
+            <h1>{{ session.target_role }}</h1>
+            <p>Completed {{ session.completed_at|date:"M j, Y · P" }} · {{ session.get_difficulty_display }} · {{ answered_count }} of {{ session.question_count }} answered</p>
+        </div>
+        <a class="interview-button secondary" href="{% url 'mock_interview_history' %}">Interview history</a>
+    </header>
+
+    <section class="interview-card interview-score-card">
+        <div class="interview-score-circle">
+            {% if session.score != None %}<strong>{{ session.score }}</strong><span>/100</span>{% else %}<strong>—</strong>{% endif %}
+        </div>
+        <div class="interview-score-copy">
+            <span class="interview-status complete">Completed</span>
+            <h2>{% if session.score != None %}Practice score{% else %}No answers scored{% endif %}</h2>
+            <p>{{ session.evaluator }}</p>
+            <p class="interview-rubric-disclosure">{{ rubric_description|default:"Rule-based rubric: relevance (0–35), completeness (0–25), clarity (0–25), and examples/evidence (0–15). Technical correctness is not assessed; this is not an LLM or human evaluation." }}</p>
+        </div>
+    </section>
+
+    {% if answered_count %}
+    <section class="interview-report-summary">
+        <article class="interview-card interview-summary-card">
+            <h2><i class="fas fa-thumbs-up" aria-hidden="true"></i> Strengths across your answers</h2>
+            {% if strengths %}
+            <ul>{% for strength in strengths %}<li>{{ strength }}</li>{% endfor %}</ul>
+            {% else %}<p class="interview-muted-copy">No strengths were identified by this rubric.</p>{% endif %}
+        </article>
+        <article class="interview-card interview-summary-card">
+            <h2><i class="fas fa-bullseye" aria-hidden="true"></i> Improvement priorities</h2>
+            {% if improvements %}
+            <ul>{% for improvement in improvements %}<li>{{ improvement }}</li>{% endfor %}</ul>
+            {% else %}<p class="interview-muted-copy">No additional improvement priorities were identified.</p>{% endif %}
+        </article>
+        {% if missing_concepts %}
+        <article class="interview-card interview-summary-card">
+            <h2><i class="fas fa-book-open" aria-hidden="true"></i> Concepts to revisit</h2>
+            <div class="interview-concept-list">{% for concept in missing_concepts %}<span>{{ concept }}</span>{% endfor %}</div>
+            <p class="interview-muted-copy">These are question keywords not detected in your responses, not a technical correctness judgment.</p>
+        </article>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <div class="interview-report-list">
+        {% for question in questions %}
+        <article class="interview-card interview-report-question">
+            <div class="interview-report-title">
+                <div>
+                    <p class="interview-eyebrow">Question {{ question.order }}{% if question.skill %} · {{ question.skill }}{% endif %}</p>
+                    <h2>{{ question.text }}</h2>
+                </div>
+                {% if question.answer and question.answer.text %}
+                <span class="interview-answer-score">{{ question.answer.score|default:"—" }}<small>/100</small></span>
+                {% else %}
+                <span class="interview-unanswered">Not answered</span>
+                {% endif %}
+            </div>
+            {% if question.answer and question.answer.text %}
+            <div class="interview-answer-body">{{ question.answer.text|linebreaksbr }}</div>
+            {% if question.evaluation %}
+            <div class="interview-score-breakdown">
+                <h3>Rule-based score breakdown <span>Technical correctness is not assessed</span></h3>
+                <div><span>Relevance</span><strong>{{ question.evaluation.components.relevance|default:"0" }} / 35</strong></div>
+                <div><span>Completeness</span><strong>{{ question.evaluation.components.completeness|default:"0" }} / 25</strong></div>
+                <div><span>Clarity</span><strong>{{ question.evaluation.components.clarity|default:"0" }} / 25</strong></div>
+                <div><span>Examples / evidence</span><strong>{{ question.evaluation.components.examples|default:"0" }} / 15</strong></div>
+            </div>
+            {% if question.evaluation.strengths %}
+            <div class="interview-feedback-section"><h3>Strengths</h3><ul>{% for strength in question.evaluation.strengths %}<li>{{ strength }}</li>{% endfor %}</ul></div>
+            {% endif %}
+            {% if question.evaluation.missing_concepts %}
+            <div class="interview-feedback-section"><h3>Potentially missing question concepts</h3><ul>{% for concept in question.evaluation.missing_concepts %}<li>{{ concept }}</li>{% endfor %}</ul></div>
+            {% endif %}
+            {% if question.evaluation.improvements %}
+            <div class="interview-feedback-section"><h3>Suggestions</h3><ul>{% for improvement in question.evaluation.improvements %}<li>{{ improvement }}</li>{% endfor %}</ul></div>
+            {% endif %}
+            {% if question.evaluation.example_answer %}
+            <div class="interview-example-answer"><h3>Example of a stronger answer structure</h3><p>{{ question.evaluation.example_answer }}</p></div>
+            {% endif %}
+            {% else %}
+            <p class="interview-feedback">{{ question.answer.feedback }}</p>
+            {% endif %}
+            {% else %}
+            <p class="interview-muted-copy">No response was saved for this question.</p>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+
+    <div class="interview-bottom-actions">
+        <a class="interview-button primary" href="{% url 'mock_interview_setup' %}">Start another interview</a>
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}Code Playground | CAREER AI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/technical.css' %}"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">{% endblock %}
+
+{% block content %}
+<main class="technical-page">
+    <nav class="tech-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'technical_dashboard' %}">Technical Prep</a><i class="fas fa-chevron-right"></i><span>Code playground</span></nav>
+    <header class="tech-section-heading tech-compiler-heading"><div><p class="tech-eyebrow">PRACTICE PLAYGROUND</p><h1>Write. Run. Learn.</h1><p>Run code through your configured, isolated Judge0-compatible provider. Code never runs on Django.</p></div><div class="tech-hero-actions"><a class="tech-button tech-button-glass" href="{% url 'technical_arena' %}"><i class="fas fa-code"></i> Coding Arena</a><a class="tech-button tech-button-glass" href="{% url 'technical_dashboard' %}"><i class="fas fa-book-open"></i> Courses</a></div></header>
+    <section class="tech-setup-note">
+        <span class="tech-setup-icon"><i class="fas fa-shield-halved"></i></span>
+        <div><h2>{% if compiler_configured %}External code execution{% else %}Execution provider not configured{% endif %}</h2><p>Code execution is not performed by Django. {% if compiler_configured %}When you check the consent box and run code, the source and input are sent to the server-configured execution provider. Do not submit secrets or personal data.{% else %}To enable it, set <code>CAREER_AI_COMPILER_URL</code> to a trusted Judge0-compatible service. Optionally set <code>CAREER_AI_COMPILER_API_KEY</code>. No fake output is displayed while it is unavailable.{% endif %}</p></div>
+    </section>
+    {% if provider_error %}<div class="tech-form-errors" role="alert">{{ provider_error }}</div>{% endif %}
+    <section class="tech-panel tech-compiler-panel">
+        <form method="post" id="technical-compiler-form" class="tech-compiler-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="run">
+            {% if selected_snippet %}<input type="hidden" name="snippet_id" value="{{ selected_snippet.id }}">{% endif %}
+            <div class="tech-compiler-toolbar"><div><label for="{{ form.language.id_for_label }}">Language</label>{{ form.language }}{% if form.language.errors %}<p class="tech-form-error">{{ form.language.errors }}</p>{% endif %}</div><span class="tech-compiler-provider">{% if compiler_configured %}<i class="fas fa-circle-check"></i> Provider configured{% else %}<i class="fas fa-circle-exclamation"></i> Setup required{% endif %}</span><div class="tech-editor-actions"><button type="button" class="tech-button tech-button-glass" id="technical-reset-code">Reset</button><button type="button" class="tech-button tech-button-glass" id="technical-clear-code">Clear</button></div></div>
+            <label for="{{ form.source_code.id_for_label }}">Source code</label>
+            {{ form.source_code }}{% if form.source_code.errors %}<p class="tech-form-error">{{ form.source_code.errors }}</p>{% endif %}
+            <label for="{{ form.stdin.id_for_label }}">Standard input (optional)</label>
+            {{ form.stdin }}{% if form.stdin.errors %}<p class="tech-form-error">{{ form.stdin.errors }}</p>{% endif %}
+            <label class="tech-consent">{{ form.send_to_provider }}<span>{{ form.send_to_provider.label }}</span></label>{% if form.send_to_provider.errors %}<p class="tech-form-error">{{ form.send_to_provider.errors }}</p>{% endif %}
+            <button type="submit" class="tech-button tech-button-primary"><i class="fas fa-play"></i> Run code</button>
+        </form>
+    </section>
+    {% if result %}
+    <section class="tech-panel tech-run-result" aria-live="polite">
+        <div class="tech-section-heading"><div><p class="tech-eyebrow">PROVIDER RESULT</p><h2>Execution output</h2></div><span class="tech-run-status">{{ result.status }}</span></div>
+        <pre class="tech-code-block"><code>{{ result.output }}</code></pre>
+        <p class="tech-code-caption">{% if result.time %}Runtime: {{ result.time }} s · {% endif %}{% if result.memory %}Memory: {{ result.memory }} KB · {% endif %}Result supplied by the configured execution provider.</p>
+    </section>
+    {% endif %}
+    <section class="tech-bottom-grid tech-compiler-history">
+        <article class="tech-panel">
+            <div class="tech-section-heading"><div><p class="tech-eyebrow">YOUR LIBRARY</p><h2>Saved snippets</h2></div></div>
+            {% if selected_snippet %}
+            <form method="post" class="tech-snippet-save-form">
+                {% csrf_token %}<input type="hidden" name="action" value="save_snippet">
+                <input type="hidden" name="language" id="snippet-language" value="{{ selected_snippet.language }}">
+                <input type="hidden" name="source_code" id="snippet-source">
+                <label for="snippet-title">Snippet title</label><input id="snippet-title" name="title" maxlength="120" value="{{ selected_snippet.title }}" required>
+                <button class="tech-button tech-button-glass" type="submit">Update as a saved copy</button>
+            </form>
+            {% else %}
+            <form method="post" class="tech-snippet-save-form" id="technical-save-snippet">
+                {% csrf_token %}<input type="hidden" name="action" value="save_snippet">
+                <input type="hidden" name="language" id="snippet-language" value="{{ form.language.value|default:'python' }}">
+                <input type="hidden" name="source_code" id="snippet-source">
+                <label for="snippet-title">Snippet title</label><input id="snippet-title" name="title" maxlength="120" placeholder="e.g. Array sum practice" required>
+                <button class="tech-button tech-button-glass" type="submit">Save this code</button>
+            </form>
+            {% endif %}
+            {% if snippets %}
+            <div class="tech-saved-snippets">
+                {% for snippet in snippets %}
+                <a href="{% url 'technical_compiler' %}?snippet={{ snippet.id }}"><span><strong>{{ snippet.title }}</strong><small>{{ snippet.language|upper }} · {{ snippet.updated_at|date:"M j, Y" }}</small></span><i class="fas fa-arrow-right"></i></a>
+                {% endfor %}
+            </div>
+            {% else %}<p class="tech-empty-note">Save useful examples to keep them in your private snippet library.</p>{% endif %}
+        </article>
+        <article class="tech-panel">
+            <div class="tech-section-heading"><div><p class="tech-eyebrow">RECENT RUNS</p><h2>Submission history</h2></div></div>
+            {% if latest_submissions %}
+            <div class="tech-run-history">
+                {% for submission in latest_submissions %}
+                <div><span class="tech-run-history-status">{{ submission.status }}</span><strong>{{ submission.language_title }}</strong><small>{{ submission.created_at|date:"M j · P" }}{% if submission.runtime_seconds %} · {{ submission.runtime_seconds }}s{% endif %}</small><pre>{{ submission.output|truncatechars:180 }}</pre></div>
+                {% endfor %}
+            </div>
+            {% else %}<p class="tech-empty-note">Your provider-backed code runs will appear here.</p>{% endif %}
+        </article>
+    </section>
+</main>
+{{ starter_codes|json_script:"technical-starter-codes" }}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/php/php.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/go/go.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/typescript.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+(() => {
+    const form = document.getElementById('technical-compiler-form');
+    const textarea = document.getElementById('id_source_code');
+    if (!form || !textarea) return;
+    const starterCodes = JSON.parse(document.getElementById('technical-starter-codes').textContent);
+    const selectedSnippet = {% if selected_snippet %}true{% else %}false{% endif %};
+    let editor = null;
+    if (window.CodeMirror) {
+        editor = CodeMirror.fromTextArea(textarea, {
+            lineNumbers: true,
+            lineWrapping: true,
+            mode: 'python',
+            theme: 'material-darker',
+            indentUnit: 4,
+            tabSize: 4,
+            viewportMargin: Infinity
+        });
+        editor.setSize(null, 340);
+    }
+    const getCode = () => editor ? editor.getValue() : textarea.value;
+    const setCode = value => editor ? editor.setValue(value) : textarea.value = value;
+    const modeByLanguage = {
+        python: 'python', c: 'text/x-csrc', cpp: 'text/x-c++src', java: 'text/x-java',
+        javascript: 'javascript', sql: 'text/x-sql', php: 'application/x-httpd-php',
+        csharp: 'text/x-csharp', go: 'text/x-go', kotlin: 'text/x-kotlin', typescript: 'application/typescript'
+    };
+    const language = document.getElementById('id_language');
+    if (editor) editor.setOption('mode', modeByLanguage[language.value] || 'text/plain');
+    language.addEventListener('change', () => {
+        if (editor) editor.setOption('mode', modeByLanguage[language.value] || 'text/plain');
+        document.getElementById('snippet-language').value = language.value;
+        if (!selectedSnippet) setCode(starterCodes[language.value] || '');
+    });
+    document.getElementById('technical-reset-code').addEventListener('click', () => {
+        setCode(starterCodes[language.value] || '');
+        const input = document.getElementById('id_stdin');
+        if (input) input.value = '';
+    });
+    document.getElementById('technical-clear-code').addEventListener('click', () => setCode(''));
+    form.addEventListener('submit', () => {
+        if (editor) editor.save();
+    });
+    const saveForm = document.getElementById('technical-save-snippet') || document.querySelector('.tech-snippet-save-form');
+    if (saveForm) saveForm.addEventListener('submit', () => {
+        document.getElementById('snippet-source').value = getCode();
+        document.getElementById('snippet-language').value = language.value;
+        if (editor) editor.save();
+    });
+})();
+</script>
+{% endblock %}
